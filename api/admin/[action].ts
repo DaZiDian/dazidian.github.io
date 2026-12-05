@@ -113,8 +113,8 @@ async function friendsRoute(req: VercelRequest, res: VercelResponse) {  const ur
 async function usersRoute(req: VercelRequest, res: VercelResponse) {
   const email = String(req.query.email || "").trim().toLowerCase();
   if (req.method === "DELETE" && email) {
-    await query("delete from oauth_accounts where lower(email) = lower($1)", [email]);
-    await query("delete from email_changes where lower(email) = lower($1)", [email]);
+    // oauth_accounts 用 user_email 且有 on delete cascade，先清 email_changes 再删用户即可。
+    await query("delete from email_changes where lower(email) = lower($1) or lower(new_email) = lower($1)", [email]);
     const gone = await rows<{ id: string }>("delete from users where lower(email) = lower($1) returning id", [email]);
     return json(res, 200, { ok: true, deleted: gone.length });
   }
