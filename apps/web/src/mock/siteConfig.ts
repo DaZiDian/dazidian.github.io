@@ -83,6 +83,8 @@ function replaceText(cfg: SiteConfig) {
   })();
 
   const pairs: Array<[string, string]> = [
+    /* 只有「光秃秃的品牌名」才替换；已带副标题的整名不能被再次替换，否则每次
+       导航重跑一次就会在名字后面再叠一段 tagline */
     ["DaZiDian's Blog", cfg.name],
     ["DAZIDIAN'S BLOG", cfg.short_name.toUpperCase() + "'S BLOG"],
     ["DAZIDIAN's Blog", cfg.name],
@@ -98,19 +100,32 @@ function replaceText(cfg: SiteConfig) {
 
   if (!pairs.length) return;
 
-  /* 让替换幂等：先把已经替换过的目标值藏起来，替换完再接回去，
-     否则 cfg.name 里本身就含 "DaZiDian's Blog"，多跑几次就会叠成好几段签名 */
+  const BRAND = "DaZiDian's Blog";
+  /* 只有“光秃秃的品牌名”才替换：已经带“— 副标题”的整名不再二次替换，
+     否则每次路由重跑 applySiteConfig 都会在名字后面再叠一段 tagline */
+  const brandRe = /\bDaZiDian's Blog(?!\s*[—–-]\s*)/g;
+
+  /* 让替换幂等：先把已经替换过的目标值藏起来，替换完再接回去 */
   const guard = (text: string) => {
     let next = text;
-    pairs.forEach(([, to], i) => {
+    pairs.forEach(([from], i) => {
+      if (from === BRAND) return;
+      const to = pairs[i][1];
       if (to) next = next.split(to).join(`\u0000KEEP${i}\u0000`);
     });
-    pairs.forEach(([from, to]) => {
+    next = next.replace(brandRe, () => `\u0000KEEP${pairs.findIndex(([from]) => from === BRAND)}\u0000`);
+    pairs.forEach(([from, to], i) => {
+      if (from === BRAND) return;
       next = next.split(from).join(to);
     });
     pairs.forEach(([, to], i) => {
       if (to) next = next.split(`\u0000KEEP${i}\u0000`).join(to);
     });
+    /* 兜底：历史遗留的重复签名（不论是哪种破折号）收敛成一段 */
+    if (cfg.tagline) {
+      const esc = cfg.tagline.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      next = next.replace(new RegExp(`(${cfg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?:\\s*[—–-]\\s*${esc})+`, "g"), "$1");
+    }
     return next;
   };
 
