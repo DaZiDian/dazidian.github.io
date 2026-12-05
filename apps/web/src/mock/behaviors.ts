@@ -148,7 +148,8 @@ const titles = Object.fromEntries(
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = name === "home" ? siteName() : `${titles[name] || "DaZiDian"} — DaZiDian's Blog`;
+    const pageTitle = (titles[name] || "DaZiDian").replace(/ — DaZiDian's Blog.*$/, "");
+    document.title = name === "home" ? siteName() : `${pageTitle} — DaZiDian's Blog`;
     if (push && location.hash !== `#/${name}`) history.pushState(null, "", `#/${name}`);
     closeMenu();
     window.scrollTo(0, 0);
