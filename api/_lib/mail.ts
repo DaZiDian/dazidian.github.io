@@ -2,6 +2,10 @@ import { siteConfig } from "./config.js";
 
 type Mail = { to: string; subject: string; html: string };
 
+export function mailConfigured(): boolean {
+  return !!process.env.RESEND_API_KEY;
+}
+
 export async function sendMail({ to, subject, html }: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM || "noreply@dz1d.vip";
