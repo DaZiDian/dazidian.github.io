@@ -725,71 +725,57 @@ function wrapSymbols(root) {
       boot.remove(); return;
     }
     document.body.classList.add("boot");
-    if (bootParams.get("bootfreeze") === "1") {
-      const fill = $("#progressFill"), num = $("#loadPct");
-      if (fill) fill.style.width = "68%";
-      if (num) num.textContent = "68%";
-      return;
-    }
-    let pct = 0, scene = 0;
     const fill = $("#progressFill"), num = $("#loadPct");
-    const sceneEls = $$(".lscene"), dots = $$(".dots i");
-    const scenes = setInterval(() => {
-      scene = (scene + 1) % Math.max(1, sceneEls.length);
-      sceneEls.forEach((el, i) => el.classList.toggle("on", i === scene));
-      dots.forEach((el, i) => el.classList.toggle("on", i === scene));
-    }, 700);
-    const progress = setInterval(() => {
-      pct = Math.min(96, pct + 4 + Math.random() * 6);
-      if (fill) fill.style.width = `${pct}%`;
-      if (num) num.textContent = `${Math.round(pct)}%`;
-    }, 90);
-    const stop = () => { clearInterval(scenes); clearInterval(progress); };
-    /* 每次进入都完整播一遍传送门：以视频 ended 为准，进度条跟着视频走 */
+    const show = (v: number) => {
+      if (fill) fill.style.width = `${v}%`;
+      if (num) num.textContent = `${v}%`;
+    };
+    if (bootParams.get("bootfreeze") === "1") { show(68); return; }
+    show(2);
+
+    /* 一次加载只播一遍传送门：进度条跟着视频走，只增不减，不再跑假的百分比 */
     const bootStart = performance.now();
-    const MIN_BOOT_MS = 1200;
+    const MIN_BOOT_MS = 1500;
     const MAX_BOOT_MS = 15000;
     let finished = false;
+    let last = 2;
+    const tick = (v: number) => { last = Math.max(last, Math.min(99, Math.round(v))); show(last); };
     const finish = () => {
       if (finished || bootDone) return;
       finished = true;
       const rest = Math.max(0, MIN_BOOT_MS - (performance.now() - bootStart));
-      setTimeout(() => { stop(); finishBoot(); }, rest);
+      setTimeout(finishBoot, rest);
     };
+
     const video = $("#bootVideo");
-    let durationMs = 0;
     if (video) {
       video.loop = false;
       video.muted = true;
-      video.currentTime = 0;
-      const kickPlay = () => {
-        const p = video.play();
-        if (p && p.catch) p.catch(() => {});
-      };
+      try { video.currentTime = 0; } catch {}
+      const kickPlay = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
       kickPlay();
       video.addEventListener("canplay", kickPlay);
       video.addEventListener("playing", kickPlay);
       document.addEventListener("pointerdown", kickPlay, { once: true });
-      const readDuration = () => {
-        if (Number.isFinite(video.duration) && video.duration > 0) durationMs = video.duration * 1000;
-      };
-      if (video.readyState >= 1) readDuration();
-      video.addEventListener("loadedmetadata", readDuration, { once: true });
       video.addEventListener("ended", finish, { once: true });
-      /* 进度条实时跟随视频，播放进度就是加载进度 */
-      const videoProgress = setInterval(() => {
-        if (finished || !video.duration) return;
-        const ratio = Math.min(0.98, video.currentTime / video.duration);
-        const shown = Math.max(4, Math.round(ratio * 100));
-        if (fill) fill.style.width = `${shown}%`;
-        if (num) num.textContent = `${shown}%`;
-      }, 120);
-      // 视频被拦截或加载失败时的兜底
-      setTimeout(() => { clearInterval(videoProgress); }, MAX_BOOT_MS);
+      const timer = setInterval(() => {
+        if (finished) return;
+        const dur = video.duration;
+        if (Number.isFinite(dur) && dur > 0) tick((video.currentTime / dur) * 100);
+        else tick(last + 0.6);
+      }, 100);
+      setTimeout(() => clearInterval(timer), MAX_BOOT_MS);
+    } else {
+      const timer = setInterval(() => { if (finished) return; tick(last + 3); }, 120);
+      setTimeout(() => clearInterval(timer), MAX_BOOT_MS);
     }
+
     setTimeout(finish, MAX_BOOT_MS);
     const skip = $("[data-skip]");
-    if (skip) skip.addEventListener("click", () => { bootSkipped = true; stop(); finishBoot(); });
+    if (skip) skip.addEventListener("click", () => { bootSkipped = true; finishBoot(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !bootDone) { bootSkipped = true; finishBoot(); }
+    });
   }
   if (new URLSearchParams(location.search).get("account") === "1") {
   setTimeout(() => document.querySelector('[data-modal="account"]')?.click(), 500);

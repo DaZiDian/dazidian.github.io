@@ -87,6 +87,22 @@ function replaceText(cfg: SiteConfig) {
 
   if (!pairs.length) return;
 
+  /* 让替换幂等：先把已经替换过的目标值藏起来，替换完再接回去，
+     否则 cfg.name 里本身就含 "DaZiDian's Blog"，多跑几次就会叠成好几段签名 */
+  const guard = (text: string) => {
+    let next = text;
+    pairs.forEach(([, to], i) => {
+      if (to) next = next.split(to).join(`\u0000KEEP${i}\u0000`);
+    });
+    pairs.forEach(([from, to]) => {
+      next = next.split(from).join(to);
+    });
+    pairs.forEach(([, to], i) => {
+      if (to) next = next.split(`\u0000KEEP${i}\u0000`).join(to);
+    });
+    return next;
+  };
+
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) {
@@ -96,11 +112,8 @@ function replaceText(cfg: SiteConfig) {
     if (pairs.some(([from]) => node.nodeValue && node.nodeValue.includes(from))) nodes.push(node);
   }
   nodes.forEach(node => {
-    let text = node.nodeValue || "";
-    pairs.forEach(([from, to]) => {
-      text = text.split(from).join(to);
-    });
-    node.nodeValue = text;
+    const text = guard(node.nodeValue || "");
+    if (text !== node.nodeValue) node.nodeValue = text;
   });
 
   // attributes: aria-label / alt / placeholder / title
@@ -109,10 +122,7 @@ function replaceText(cfg: SiteConfig) {
     ["aria-label", "alt", "title", "placeholder"].forEach(attr => {
       const v = el.getAttribute(attr);
       if (!v) return;
-      let next = v;
-      pairs.forEach(([from, to]) => {
-        next = next.split(from).join(to);
-      });
+      const next = guard(v);
       if (next !== v) el.setAttribute(attr, next);
     });
   });
