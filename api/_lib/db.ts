@@ -8,8 +8,21 @@ import { Pool } from "pg";
 type Global = typeof globalThis & { __pzPool?: Pool };
 
 function pool(): Pool {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set");
+  const raw = process.env.DATABASE_URL;
+  if (!raw) throw new Error("DATABASE_URL is not set");
+  /* pg still parses `sslmode` from the URL and logs a SECURITY WARNING for the
+     legacy aliases (prefer/require/verify-ca). We drive TLS through the `ssl`
+     option below, so drop the query flag to keep the logs clean. */
+  const url = (() => {
+    try {
+      const u = new URL(raw);
+      u.searchParams.delete("sslmode");
+      u.searchParams.delete("uselibpqcompat");
+      return u.toString();
+    } catch {
+      return raw;
+    }
+  })();
   const g = globalThis as Global;
   if (!g.__pzPool) {
     g.__pzPool = new Pool({
@@ -20,7 +33,7 @@ function pool(): Pool {
       // All tables live in the dedicated `app` schema so they never collide with
       // whatever else exists in the database (e.g. Prisma's default `public`).
       options: "-c search_path=app,public",
-      ssl: url.includes("sslmode=disable") ? undefined : { rejectUnauthorized: false },
+      ssl: raw.includes("sslmode=disable") ? undefined : { rejectUnauthorized: false },
     });
   }
   return g.__pzPool;
