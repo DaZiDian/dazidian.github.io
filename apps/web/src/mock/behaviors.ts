@@ -160,7 +160,9 @@ const titles = Object.fromEntries(
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    const pageTitle = (titles[name] || "DaZiDian").replace(/ — DaZiDian's Blog.*$/, "");
+    const headEl = document.querySelector(`#view-${name} .page-head h1, #view-${name} .sec-head h1, #view-${name} h1`);
+    const rawHead = (headEl?.textContent || titles[name] || "DaZiDian").trim();
+    const pageTitle = rawHead.split(" — ")[0].split(/\s{2,}/)[0].trim() || "DaZiDian";
     document.title = name === "home" ? siteName() : `${pageTitle} — DaZiDian's Blog`;
     if (push && location.hash !== `#/${name}`) history.pushState(null, "", `#/${name}`);
     closeMenu();
