@@ -737,6 +737,7 @@ function wrapSymbols(root) {
       setTimeout(() => boot.remove(), 500);
     }, 180);
   }
+  const BOOT_SEEN_KEY = "v2_boot_seen";
   function startBoot() {
     if (!boot) return;
     if (bootParams.get("noboot") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -751,16 +752,20 @@ function wrapSymbols(root) {
     if (bootParams.get("bootfreeze") === "1") { show(68); return; }
     show(2);
 
-    /* 一次加载只播一遍传送门：进度条跟着视频走，只增不减，不再跑假的百分比 */
+    /* 首次访问完整播完传送门；之后视频走浏览器缓存，只为动画留一个短过场，
+       让首屏尽快可用（加载速度优先） */
     const bootStart = performance.now();
-    const MIN_BOOT_MS = 1500;
-    const MAX_BOOT_MS = 15000;
+    let bootSeen = false;
+    try { bootSeen = localStorage.getItem(BOOT_SEEN_KEY) === "1"; } catch {}
+    const MIN_BOOT_MS = bootSeen ? 450 : 1500;
+    const MAX_BOOT_MS = bootSeen ? 1800 : 15000;
     let finished = false;
     let last = 2;
     const tick = (v: number) => { last = Math.max(last, Math.min(99, Math.round(v))); show(last); };
     const finish = () => {
       if (finished || bootDone) return;
       finished = true;
+      try { localStorage.setItem(BOOT_SEEN_KEY, "1"); } catch {}
       const rest = Math.max(0, MIN_BOOT_MS - (performance.now() - bootStart));
       setTimeout(finishBoot, rest);
     };
