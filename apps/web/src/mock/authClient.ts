@@ -152,11 +152,11 @@ export async function apiRegister(email: string, password: string, name: string)
 }
 
 export async function apiResendVerify(email: string): Promise<{ ok: boolean }> {
-  return post<{ ok: boolean }>("/api/go/auth/email/resend", { email });
+  return post<{ ok: boolean }>("/api/go/auth/recovery", { action: "resend" });
 }
 
 export async function apiForgot(email: string): Promise<{ ok: boolean; message?: string }> {
-  return post<{ ok: boolean; message?: string }>("/api/go/auth/forgot", { email });
+  return post<{ ok: boolean; message?: string }>("/api/go/auth/recovery", { action: "forgot", email });
 }
 
 /** Re-validate a stored token; returns null when the session is gone. */

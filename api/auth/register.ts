@@ -30,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     [token, user.id],
   );
 
-  const link = `${siteConfig().url}/api/auth/verify?token=${token}`;
+  const link = `${siteConfig().url}/api/auth/recovery?token=${token}`;
   const sent = await sendMail(verificationMail(mail, link));
 
   return json(res, 201, {

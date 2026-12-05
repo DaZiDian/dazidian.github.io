@@ -9,7 +9,7 @@ const fromB64url = (s: string): Buffer =>
 export type Claims = {
   sub: string;
   role: string;
-  scope?: "mfa";
+  scope?: "mfa" | "reset";
   exp: number;
 };
 

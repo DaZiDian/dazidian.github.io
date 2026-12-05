@@ -4,7 +4,7 @@ import { verify } from "./jwt.js";
 import { newId } from "./users.js";
 import { one, query, rows } from "./db.js";
 import { siteConfig } from "./config.js";
-import { issueChallenge } from "./pow.js";
+import { issueChallenge, powStatus, verifyPow, type PowProof } from "./pow.js";
 import { mailConfigured, sendMail } from "./mail.js";
 
 type Claims = { sub: string; role: string; scope?: string };
@@ -94,6 +94,10 @@ async function messages(
     if (content.length > 1024) return json(res, 400, { error: "too_long" });
     const email = String(b.email || "").trim().toLowerCase();
     const role = claims?.role === "owner";
+    if (!role) {
+      const gate = await verifyPow((b as { pow?: PowProof }).pow);
+      if (gate !== "ok") return json(res, powStatus(gate), { error: gate });
+    }
     const status = role ? "approved" : "pending";
     const row = await one(
       `insert into messages (id, nickname, content, date, status, ua, ip, email, created_at)

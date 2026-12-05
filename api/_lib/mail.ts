@@ -74,3 +74,17 @@ export function changedEmailMail(to: string, confirmed: boolean): Mail {
     ),
   };
 }
+
+export function resetMail(to: string, link: string): Mail {
+  return {
+    to,
+    subject: "重置密码",
+    html: shell(
+      "重置你的密码",
+      `<p>点下面的按钮设置新密码，链接 30 分钟内有效：</p>
+       <p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#4f7a2d;color:#fff;text-decoration:none;padding:11px 20px;border-radius:6px">设置新密码</a></p>
+       <p style="word-break:break-all;font-size:12px;color:#6b7565">若按钮无效，复制此链接：${link}</p>`,
+      "如果不是你本人操作，忽略这封邮件即可，密码不会改变。",
+    ),
+  };
+}
