@@ -134,7 +134,10 @@ function run() {
   const views = $$(".view");
   const navLinks = $$("[data-nav]");
   const names = ["home", "about", "diary", "blog", "works", "collections", "guestbook", "friends", "shop", "article"];
-  const titles = Object.fromEntries(views.map(v => [v.id.replace("view-", ""), v.dataset.title || "DaZiDian"]));
+  const RAW_TITLE = / — DaZiDian's Blog.*$/;
+const titles = Object.fromEntries(
+  views.map((v) => [v.id.replace("view-", ""), (v.dataset.title || "DaZiDian").replace(RAW_TITLE, "") || "DaZiDian"]),
+);
 
   function setView(name, push = true) {    if (!names.includes(name)) name = "home";
     views.forEach(v => v.classList.toggle("is-active", v.id === `view-${name}`));
@@ -145,7 +148,7 @@ function run() {
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = name === "home" ? siteName() : `${titles[name] || "DaZiDian"} — ${siteName()}`;
+    document.title = name === "home" ? siteName() : `${titles[name] || "DaZiDian"} — DaZiDian's Blog`;
     if (push && location.hash !== `#/${name}`) history.pushState(null, "", `#/${name}`);
     closeMenu();
     window.scrollTo(0, 0);
@@ -598,7 +601,7 @@ function wrapSymbols(root) {
     };
     const body = v.querySelector("[data-reader-body]");
     body.innerHTML = `<p class="reader-loading">正在读取正文…</p>`;
-    document.title = `${post.title} — ${siteName()}`;
+    document.title = `${post.title} — DaZiDian's Blog`;
     setView("article", false);
     try {
       const mod = await import("./articles");
