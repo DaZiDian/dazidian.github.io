@@ -12,9 +12,13 @@ function owner(req: VercelRequest): boolean {
 }
 
 function parts(req: VercelRequest): string[] {
-  const raw = req.query.path;
+  const raw = req.query.path ?? (req.query as Record<string, unknown>)["...path"];
   const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  return list.flatMap((p) => String(p).split("/")).filter(Boolean);
+  const fromQuery = list.flatMap((p) => String(p).split("/")).filter(Boolean);
+  if (fromQuery.length) return fromQuery;
+  const url = String(req.url || "").split("?")[0];
+  const m = url.match(/\/api\/collections(?:\/(.*))?$/);
+  return m && m[1] ? m[1].split("/").filter(Boolean) : [];
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
