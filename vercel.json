@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "pnpm run build:cloudflare",
   "outputDirectory": "apps/web/dist",
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile --allow-build=esbuild",
   "framework": null,
   "rewrites": [
     { "source": "/api/go/:path*", "destination": "/api/:path*" }
