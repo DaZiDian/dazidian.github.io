@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { preflight } from "../_lib/http.js";
+import { preflight } from "../../_lib/http.js";
 import site from "../../_lib/site.js";
 import collections from "../../_lib/collections.js";
 

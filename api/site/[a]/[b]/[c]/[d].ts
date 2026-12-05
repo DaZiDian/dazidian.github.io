@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { preflight } from "../../../../../_lib/http.js";
-import site from "../../../../../../_lib/site.js";
+import { preflight } from "../../../../_lib/http.js";
+import site from "../../../../_lib/site.js";
 
 /** Depth-4 content routes: /api/site/<a>/<b>/<c>/<d> (playlist songs). */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
