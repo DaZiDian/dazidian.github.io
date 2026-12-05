@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-palette="moss">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>隐私政策 — DaZiDian's Blog</title>
+<meta name="description" content="DaZiDian's Blog 隐私政策：我们收集哪些数据、如何使用、如何保护，以及你对个人数据的权利。" />
+<link rel="preload" href="/assets/fonts/MinecraftAE.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  :root{--bg:#f3f0e7;--panel:#fbf8ef;--line:#d2c9b6;--text:#1d241b;--muted:#6b7565;--accent:#4f7a2d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.9 "Minecraft AE","Noto Sans SC",system-ui,sans-serif;background-image:linear-gradient(rgba(29,36,27,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(29,36,27,.04) 1px,transparent 1px);background-size:28px 28px}
+  main{max-width:760px;margin:0 auto;padding:64px 24px 96px}
+  h1{font-size:26px;letter-spacing:.04em;margin:0 0 6px}
+  .kicker{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:6px}
+  .updated{font-size:12px;color:var(--muted);margin:0 0 26px}
+  h2{font-size:15px;margin:32px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:13px;margin:18px 0 6px;color:#2c3828}
+  p,li{color:#33402f}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;background:var(--panel);vertical-align:top}
+  th{font-weight:600;background:#f0ebdc}
+  a{color:var(--accent)}
+  .note{border:1px solid var(--line);background:var(--panel);padding:12px 14px;margin:14px 0;font-size:12.5px}
+  .en{font-size:12.5px;color:#4a5646;background:#f7f3e7;border:1px dashed var(--line);padding:12px 14px;margin-top:26px}
+  .back{display:inline-block;margin-top:36px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--text);font-family:ui-monospace,monospace;font-size:11px}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">DAZIDIAN'S BLOG / PRIVACY POLICY</div>
+  <h1>隐私政策</h1>
+  <p class="updated">最后更新：2026-11-24 · 生效日期：2026-11-24</p>
+
+  <p>
+    本政策说明 <strong>DaZiDian's Blog</strong>（网址 <a href="https://dz1d.vip">https://dz1d.vip</a>，以下简称“本站”）
+    在运行过程中如何处理访问者与注册用户的信息。本站是个人非商业站点，由 DaZiDian 独立运营。
+    使用本站或使用 GitHub、Microsoft、Google 账号登录，即表示你已阅读并理解本政策。
+  </p>
+
+  <h2>1. 我们收集哪些信息</h2>
+  <table>
+    <tr><th>场景</th><th>收集的数据</th><th>是否必需</th></tr>
+    <tr>
+      <td>浏览站点</td>
+      <td>IP 地址、User-Agent、访问时间、请求路径、状态码（服务端访问日志）</td>
+      <td>必需（安全与故障排查）</td>
+    </tr>
+    <tr>
+      <td>注册账号</td>
+      <td>邮箱地址、显示名称、密码的 PBKDF2 哈希（不保存明文密码）、注册时间、最近登录时间</td>
+      <td>必需（创建账户）</td>
+    </tr>
+    <tr>
+      <td>第三方账号登录<br/>（GitHub / Microsoft / Google）</td>
+      <td>该平台返回的<strong>邮箱地址、显示名称、头像地址、平台用户 ID</strong>（Google 为 <code>sub</code>）。<br/>本站<strong>不会</strong>获取或保存你在这些平台的密码、访问令牌（access token）、刷新令牌或通讯录。</td>
+      <td>可选（用于登录/注册）</td>
+    </tr>
+    <tr>
+      <td>发表留言 / 申请友链</td>
+      <td>昵称、邮箱、留言或申请正文、提交时间、IP 归属地（省/市）、User-Agent（展示为浏览器/系统简称）</td>
+      <td>必需（发布与审核）</td>
+    </tr>
+    <tr>
+      <td>收藏照片 / 创建歌单 / 编辑个人资料</td>
+      <td>与你账号关联的收藏记录（照片 ID）、歌单名称与曲目 ID、昵称与头像选择</td>
+      <td>必需（提供功能）</td>
+    </tr>
+    <tr>
+      <td>本地存储（在你的浏览器内）</td>
+      <td>登录令牌、主题与语言偏好、音量、桌面歌词开关、侧栏状态。这些数据保存在 <code>localStorage</code>，不会自动上传。</td>
+      <td>必需（保持状态）</td>
+    </tr>
+  </table>
+  <p>我们不会主动收集身份证件、支付信息、精确地理位置、通讯录、短信、健康或生物识别数据。</p>
+
+  <h2>2. 我们如何使用这些信息</h2>
+  <ul>
+    <li><strong>提供账号服务</strong>：注册、登录、身份校验、找回密码、邮箱验证、两步验证（TOTP）与恢复码。</li>
+    <li><strong>提供互动功能</strong>：发表与展示留言、审核友链申请、认领友链、收藏照片、创建与分享歌单。</li>
+    <li><strong>安全保障</strong>：识别异常请求、防止刷屏与滥用、排查故障；访问日志仅用于此目的。</li>
+    <li><strong>通知邮件</strong>：仅在你注册、验证邮箱、换绑邮箱、找回密码或收到审核结果时发送事务性邮件。</li>
+  </ul>
+  <p>我们<strong>不会</strong>将你的数据用于广告投放、用户画像、信用评估，也不会出售、出租或与第三方交换。</p>
+
+  <h2>3. 使用 Google 用户数据的方式（Limited Use）</h2>
+  <div class="note">
+    <p>
+      本站通过 Google 登录仅获取：<strong>邮箱地址、显示名称、头像图片地址、Google 账号唯一标识（sub）</strong>，
+      用于在你首次登录时创建本站账号或关联到已有账号，并在后续登录中识别你。请求的 OAuth 范围为
+      <code>openid</code>、<code>email</code>、<code>profile</code>，不申请 Gmail、Drive、Calendar、YouTube 等任何其他数据。
+    </p>
+    <p>
+      我们对从 Google API 获得的信息的使用，遵守
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API 服务用户数据政策</a>，
+      包括其<strong>有限使用（Limited Use）</strong>要求：仅用于提供或改进本政策中明确说明的功能；
+      不用于投放广告；不出售；不允许人工读取，除非你明确同意、出于安全目的或法律要求；
+      不用于训练或改进通用 AI/机器学习模型。
+    </p>
+    <p>
+      你可以随时在 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google 账号权限页</a>
+      撤销本站的访问权限；撤销后你仍可用其他方式登录，或发邮件要求删除本站账号。
+    </p>
+  </div>
+
+  <h2>4. Cookie 与本地存储</h2>
+  <p>
+    本站不使用广告 Cookie，也不使用第三方统计或社交追踪脚本。我们只使用以下必要存储：
+  </p>
+  <ul>
+    <li><code>v2_auth</code>：你的登录令牌与基本资料，用于保持登录状态。</li>
+    <li><code>v2_lab_token</code>：在 ZiDianDolbyLab（杜比实验室）子站间共享登录状态时使用。</li>
+    <li><code>v2_oauth_state</code>：第三方登录的防伪造随机值，登录完成后失效。</li>
+    <li>界面偏好：<code>v2_theme</code>、<code>v2_palette</code>、<code>v2_lang</code>、<code>v2_volume</code>、<code>v2_desk_lyrics</code>、侧栏折叠状态等。</li>
+  </ul>
+  <p>这些数据保存在你的浏览器中，你可以随时通过浏览器设置清除；清除后需要重新登录。</p>
+
+  <h2>5. 数据共享与第三方服务</h2>
+  <p>我们只在必要范围内与下列服务商共享数据，且仅用于提供对应功能：</p>
+  <table>
+    <tr><th>服务</th><th>共享内容</th><th>目的</th></tr>
+    <tr><td>GitHub / Microsoft / Google（OAuth 登录）</td><td>你在授权页同意提供的邮箱、昵称、头像与账号标识</td><td>完成身份验证</td></tr>
+    <tr><td>QQ 邮箱 SMTP（发信服务）</td><td>你的邮箱地址与事务性邮件正文</td><td>发送验证、找回密码、审核通知</td></tr>
+    <tr><td>Cloudflare（CDN 与 DNS）</td><td>请求所经过的网络元数据（IP、路径）</td><td>加速访问与基础防护</td></tr>
+    <tr><td>数据库托管服务</td><td>上述账号与内容数据</td><td>持久化存储</td></tr>
+  </table>
+  <p>
+    除上述必要服务商外，我们不会向任何第三方提供你的个人数据，除非法律明确要求，
+    或为保护本站、用户与公众的合法权益所必需（例如应对攻击、欺诈或违法内容）。
+  </p>
+
+  <h2>6. 数据保留期限</h2>
+  <ul>
+    <li>账号数据：在你主动注销或请求删除前保留；删除后 30 天内从备份中清除。</li>
+    <li>留言与友链申请：保留至你删除或账号注销；未通过审核的申请保留 90 天后清理。</li>
+    <li>访问日志：保留 30 天，用于安全审计与故障排查，到期自动轮转删除。</li>
+    <li>邮箱验证与找回密码令牌：24 小时或使用一次后失效。</li>
+  </ul>
+
+  <h2>7. 数据安全</h2>
+  <p>
+    全站使用 HTTPS 传输；密码以 PBKDF2-SHA256 加盐哈希存储，服务端无法还原明文；
+    登录令牌为服务端签名的 JWT，并支持两步验证（TOTP）与一次性恢复码；
+    管理后台仅限站长账号访问。尽管如此，互联网不存在绝对安全，请使用独立密码并妥善保管恢复码。
+  </p>
+
+  <h2>8. 你的权利</h2>
+  <p>无论你身处何地，我们都尽可能保障以下权利：</p>
+  <ul>
+    <li><strong>访问与导出</strong>：查看账户资料、留言、收藏与歌单；可要求导出为 JSON。</li>
+    <li><strong>更正</strong>：在「用户中心 → 设置」修改昵称、换绑邮箱。</li>
+    <li><strong>删除</strong>：在用户中心删除自己的留言、歌单与收藏；也可发邮件要求注销账号。</li>
+    <li><strong>撤回同意</strong>：在第三方平台撤销授权，或在账户设置中关闭邮件通知。</li>
+    <li><strong>申诉</strong>：对处理结果有异议，可通过下方邮箱联系。</li>
+  </ul>
+  <p>我们会在收到请求后 <strong>15 个工作日</strong>内回复；为保护你的数据，可能需要先验证邮箱归属。</p>
+
+  <h2>9. 未成年人</h2>
+  <p>本站面向具备相应民事行为能力的访问者，不面向 14 岁以下儿童，也不会主动收集其个人信息。如发现误收集，我们会尽快删除。</p>
+
+  <h2>10. 跨境传输</h2>
+  <p>
+    本站服务与 CDN 可能位于中国大陆以外的地区。使用第三方账号登录时，相关平台会按其自身隐私政策处理数据。
+    我们会在合理必要的范围内传输数据，并要求服务商提供同等保护。
+  </p>
+
+  <h2>11. 政策变更</h2>
+  <p>本政策更新时，我们会修改页面顶部的“最后更新”日期；涉及重大变化时，会在站内公告或以邮件通知注册用户。</p>
+
+  <h2>12. 联系我们</h2>
+  <p>
+    运营者：DaZiDian（个人站点）<br/>
+    邮箱：<a href="mailto:dazidian@vip.qq.com">dazidian@vip.qq.com</a><br/>
+    我们通常在 3 个工作日内确认收到，并在 15 个工作日内完成处理。
+  </p>
+
+  <div class="en">
+    <strong>English summary.</strong> DaZiDian's Blog is a personal, non-commercial tech blog at
+    https://dz1d.vip. We collect only what is needed to run accounts and interactions: email address,
+    display name, password hash, profile fields, guestbook/friend-link submissions, and short-lived
+    server logs. When you sign in with Google we receive only your email, name, avatar URL and Google
+    account ID (sub) — never your password or access tokens — and we use it solely to create or
+    recognize your account. Our use of Google user data complies with the Google API Services User
+    Data Policy, including its Limited Use requirements: no advertising, no sale, no human reading
+    without consent, and no use for training generalized AI models. You may access, correct, export or
+    delete your data by emailing dazidian@vip.qq.com; we respond within 15 business days.
+  </div>
+
+  <a class="back" href="/">← 返回首页</a>
+</main>
+</body>
+</html>

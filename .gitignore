@@ -1,0 +1,39 @@
+# 本地密钥（绝不提交）
+services/api-go/.env.local
+*.local.env
+.env
+
+# 构建产物与缓存
+node_modules/
+pnpm-store/
+apps/web/dist/
+apps/web/node_modules/.vite/
+services/api-rust/target/
+.wrangler/
+*.log
+*.err
+
+# 临时文件
+.tmp-*
+*.tmp
+*.bak
+
+# 本地归档与数据备份
+.archive/
+.local-backup/
+data/geo/
+
+# 本地二进制
+services/api-go/dazidian-auth
+services/api-go/dazidian-auth.exe
+services/api-rust/target/debug/dazidian-api.exe
+
+# 第三方克隆（体积大，按需 clone）
+services/netease-api/
+services/qqmusic-api/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

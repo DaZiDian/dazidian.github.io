@@ -1,0 +1,11 @@
+# Cloudflare Pages configuration.
+# Deploy from the repo root:
+#   pnpm run build:cloudflare
+#   npx wrangler pages deploy apps/web/dist --project-name dazidian-blog-v2
+#
+# The API is a separate origin (Rust :8787, Go :8788). VITE_API_BASE is baked
+# into the bundle at build time; see infra/cloudflare/README.md.
+
+name = "dazidian-blog-v2"
+compatibility_date = "2026-11-22"
+pages_build_output_dir = "../../apps/web/dist"

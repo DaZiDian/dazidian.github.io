@@ -1,0 +1,159 @@
+// Site configuration comes from GET /api/go/site/config, which is built from
+// .env on the Go side (SITE_*, SOCIAL_*, AUTH_OWNER_*). The demo markup ships
+// with the original strings; applySiteConfig() rewrites those tokens in the DOM
+// so a fresh deployment with a different .env shows the new brand without
+// touching component code.
+
+export type SiteConfig = {
+  name: string;
+  short_name: string;
+  author: string;
+  role: string;
+  email: string;
+  url: string;
+  icp: string;
+  tagline: string;
+  location: string;
+  coords: string;
+  avatar: string;
+  social: Record<string, string>;
+  version: string;
+};
+
+export const DEFAULT_CONFIG: SiteConfig = {
+  name: "DaZiDian's Blog",
+  short_name: "DAZIDIAN",
+  author: "DaZiDian",
+  role: "站长",
+  email: "dazidian@vip.qq.com",
+  url: "https://dz1d.vip",
+  icp: "鲁 ICP 备 2026XXXXXX 号",
+  tagline: "春风若有怜花意，可否许我再少年？",
+  location: "QINGDAO, CN",
+  coords: "36.06 N / 120.38 E",
+  avatar: "/assets/avatar.jpg",
+  social: {},
+  version: "2.0.0",
+};
+
+let current: SiteConfig = DEFAULT_CONFIG;
+
+export function siteConfig(): SiteConfig {
+  return current;
+}
+
+export async function loadSiteConfig(): Promise<SiteConfig> {
+  try {
+    const res = await fetch("/api/go/site/config", { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as Partial<SiteConfig>;
+    current = {
+      ...DEFAULT_CONFIG,
+      ...data,
+      social: { ...DEFAULT_CONFIG.social, ...(data.social || {}) },
+    };
+  } catch {
+    current = DEFAULT_CONFIG;
+  }
+  return current;
+}
+
+const SKIP_SELECTOR = ".md-body, pre, code, textarea, input, script, style, [data-no-cfg]";
+
+function replaceText(cfg: SiteConfig) {
+  const host = (() => {
+    try {
+      return new URL(cfg.url).host;
+    } catch {
+      return "dz1d.vip";
+    }
+  })();
+
+  const pairs: Array<[string, string]> = [
+    ["DaZiDian's Blog", cfg.name],
+    ["DAZIDIAN'S BLOG", cfg.short_name.toUpperCase() + "'S BLOG"],
+    ["DAZIDIAN's Blog", cfg.name],
+    ["DAZIDIAN", cfg.short_name.toUpperCase()],
+    ["DaZiDian", cfg.author],
+    ["dz1d.vip", host],
+    ["36.06 N / 120.38 E", cfg.coords],
+    ["QINGDAO, CN", cfg.location],
+    ["dazidian@vip.qq.com", cfg.email],
+    ["鲁 ICP 备 2026XXXXXX 号", cfg.icp],
+    ["春风若有怜花意，可否许我再少年？", cfg.tagline],
+  ].filter(([from, to]) => from !== to) as Array<[string, string]>;
+
+  if (!pairs.length) return;
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const parent = node.parentElement;
+    if (!parent || parent.closest(SKIP_SELECTOR)) continue;
+    if (pairs.some(([from]) => node.nodeValue && node.nodeValue.includes(from))) nodes.push(node);
+  }
+  nodes.forEach(node => {
+    let text = node.nodeValue || "";
+    pairs.forEach(([from, to]) => {
+      text = text.split(from).join(to);
+    });
+    node.nodeValue = text;
+  });
+
+  // attributes: aria-label / alt / placeholder / title
+  document.querySelectorAll<HTMLElement>("[aria-label],[alt],[title],[placeholder]").forEach(el => {
+    if (el.closest(SKIP_SELECTOR)) return;
+    ["aria-label", "alt", "title", "placeholder"].forEach(attr => {
+      const v = el.getAttribute(attr);
+      if (!v) return;
+      let next = v;
+      pairs.forEach(([from, to]) => {
+        next = next.split(from).join(to);
+      });
+      if (next !== v) el.setAttribute(attr, next);
+    });
+  });
+}
+
+function replaceSocial(cfg: SiteConfig) {
+  const map: Array<[string, string]> = [
+    ["mailto:dazidian@vip.qq.com", cfg.social.email],
+    ["github.com/DaZiDian", cfg.social.github],
+    ["space.bilibili.com/386254163", cfg.social.bilibili],
+    ["wpa.qq.com/msgrd", cfg.social.qq],
+    ["steamcommunity.com/id/dazidian", cfg.social.steam],
+    ["t.me/dazidian", cfg.social.telegram],
+    ["youtube.com/@dazidian", cfg.social.youtube],
+    ["twitch.tv/dazidian", cfg.social.twitch],
+    ["x.com/dazidian", cfg.social.x],
+    ["discord.gg/dazidian", cfg.social.discord],
+  ];
+  document.querySelectorAll<HTMLAnchorElement>("a.social, a[data-social]").forEach(a => {
+    const href = a.getAttribute("href") || "";
+    for (const [needle, target] of map) {
+      if (!needle || !href.includes(needle)) continue;
+      if (!target) {
+        // explicitly disabled in .env → hide the icon instead of exposing the demo link
+        a.style.display = "none";
+        a.removeAttribute("href");
+      } else {
+        a.setAttribute("href", target);
+      }
+      break;
+    }
+  });
+  document.querySelectorAll<HTMLImageElement>("img.brand-avatar, img.avatar, img.me-avatar").forEach(img => {
+    if (cfg.avatar) img.src = cfg.avatar;
+    img.alt = cfg.author;
+  });
+}
+
+export function applySiteConfig(cfg: SiteConfig = current) {
+  replaceSocial(cfg);
+  replaceText(cfg);
+  const suffix = / — DaZiDian's Blog$/;
+  if (suffix.test(document.title)) document.title = document.title.replace(suffix, ` — ${cfg.name}`);
+  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (desc && cfg.tagline) desc.content = `${cfg.name} — ${cfg.tagline}`;
+}

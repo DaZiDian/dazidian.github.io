@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 — DaZiDian's Blog</title>
+<script>
+(() => {
+  try {
+    const a = JSON.parse(localStorage.getItem("v2_auth") || "null");
+    if (!a) location.replace("index.html?login=1#/home");
+    else if (a.role !== "owner") location.replace("index.html?denied=admin#/home");
+  } catch { location.replace("index.html?login=1#/home"); }
+})();
+</script>
+<link rel="preload" href="/assets/fonts/MinecraftAE.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/console.css?v=2">
+</head>
+<body data-console="admin">
+<div class="arrive" id="arrive" aria-hidden="true">
+  <video src="/assets/portal.mp4" poster="assets/portal-poster.jpg" autoplay muted loop playsinline></video>
+  <div class="arrive-scrim"></div>
+  <div class="arrive-card">
+    <small>NETHER PORTAL / 入站</small>
+    <b>进入：控制台</b>
+    <span>正在穿过下界传送门 / 即将进入</span>
+  </div>
+</div>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="c-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="c-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="c-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="c-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-6-6l-1 1M14 11a4 4 0 0 0-6-.5l-2 2a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="c-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></symbol>
+  <symbol id="c-users" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M17 15c2.7.3 4 2 4 5"/></symbol>
+  <symbol id="c-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+  <symbol id="c-gear" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></symbol>
+  <symbol id="c-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="c-arrow" viewBox="0 0 24 24"><path d="M5 12h13M14 7l5 5-5 5"/></symbol>
+  <symbol id="c-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
+  <symbol id="c-send" viewBox="0 0 24 24"><path d="M3 11l18-8-7 18-2.5-7L3 11z"/></symbol>
+<symbol id="c-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a href="/" class="brand">
+    <img src="/assets/avatar.jpg" alt="DaZiDian">
+    <div><b>DAZIDIAN</b><small>ADMIN CONSOLE / V2.0.0</small></div>
+  </a>
+  <div class="crumb">WORKSPACE / <b>总览</b></div>
+  <div class="top-actions">
+    <a href="/" class="ghost">← 公开站点</a>
+    <span class="pill"><i class="dot"></i> SYS ONLINE</span>
+    <img class="top-avatar" src="/assets/avatar.jpg" alt="当前管理员">
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="side-label">WORKSPACE</div>
+    <a class="on" href="#overview" data-scroll-to="#overview"><svg class="ic"><use href="#c-grid"/></svg><span>总览</span></a>
+    <a href="#admin-posts" data-scroll-to="#admin-posts"><svg class="ic"><use href="#c-doc"/></svg><span>文章</span><span class="tag" data-nav-posts>—</span></a>
+    <a href="#admin-messages" data-scroll-to="#admin-messages"><svg class="ic"><use href="#c-chat"/></svg><span>留言</span><span class="tag" data-nav-messages>—</span></a>
+    <a href="#admin-friends" data-scroll-to="#admin-friends"><svg class="ic"><use href="#c-link"/></svg><span>友链</span><span class="tag" data-nav-friends>—</span></a>
+    <a href="#admin-collections" data-scroll-to="#admin-collections"><svg class="ic"><use href="#c-star"/></svg><span>收藏集</span></a>
+        <a href="#admin-music" data-scroll-to="#admin-music"><svg class="ic"><use href="#c-music"/></svg><span>音乐盒</span><span class="tag" data-nav-music>—</span></a>
+    <a href="#admin-users" data-scroll-to="#admin-users"><svg class="ic"><use href="#c-users"/></svg><span>用户</span><span class="tag" data-nav-users>—</span></a>
+    <a href="#admin-mail" data-scroll-to="#admin-mail"><svg class="ic"><use href="#c-mail"/></svg><span>邮件</span></a>
+    <div class="side-label">SYSTEM</div>
+    <a href="#admin-settings" data-scroll-to="#admin-settings"><svg class="ic"><use href="#c-gear"/></svg><span>设置</span></a>
+    <a href="dashboard.html?arrive=1"><svg class="ic"><use href="#c-users"/></svg><span>用户视角</span></a>
+    <div class="side-foot">
+      <div class="side-user"><img src="/assets/avatar.jpg" alt=""><div><b data-admin-name>DaZiDian</b><small>SUPER ADMIN</small></div></div>
+      <div class="side-ver"><span>BUILD 2.0.0 / MC</span><span>ONLINE</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head" id="overview">
+      <div>
+        <div class="kicker">ADMIN / <b>OVERVIEW</b> / SURVIVAL LOG</div>
+        <h1>控制台</h1>
+        <p>把内容、留言、友链和系统状态放进同一张地图里。</p>
+      </div>
+      <div class="sync">LAST SYNC <b data-sync-time>—</b><br>ALL SYSTEMS NOMINAL</div>
+    </div>
+
+    <div class="grid stats">
+      <article class="stat">
+        <div class="s-label"><span>文章 / POSTS</span><span>CONTENT</span></div>
+        <div class="s-value" data-stat-posts>—</div>
+        <div class="s-note" data-stat-posts-note>—</div>
+      </article>
+      <article class="stat gold">
+        <div class="s-label"><span>留言 / MESSAGES</span><span>需要处理</span></div>
+        <div class="s-value" data-stat-messages>—</div>
+        <div class="s-note" data-stat-messages-note>—</div>
+      </article>
+      <article class="stat">
+        <div class="s-label"><span>友链 / FRIENDS</span><span>HEALTH CHECK</span></div>
+        <div class="s-value" data-stat-friends>—</div>
+        <div class="s-note" data-stat-friends-note>—</div>
+      </article>
+      <article class="stat">
+        <div class="s-label"><span>收藏 / COLLECTIONS</span><span>FRAGMENTS</span></div>
+        <div class="s-value" data-stat-collections>—</div>
+        <div class="s-note" data-stat-collections-note>—</div>
+      </article>
+    </div>
+
+    <div class="grid panels">
+      <section class="panel">
+        <div class="panel-head"><h2>访问趋势</h2><span>TRAFFIC / LAST 7 DAYS</span></div>
+        <div class="panel-body">
+          <div class="chart" aria-label="过去 7 天访问趋势">
+            <i style="height:32%"></i><i style="height:44%"></i><i style="height:38%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:52%"></i><i style="height:72%"></i><i style="height:61%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:88%"></i><i style="height:67%"></i><i style="height:76%"></i><i style="height:92%"></i><i style="height:84%"></i><i style="height:70%"></i><i style="height:78%"></i><i style="height:86%"></i><i style="height:74%"></i><i style="height:82%"></i><i style="height:90%"></i><i style="height:80%"></i>
+          </div>
+          <div class="chart-labels"><span>11/16</span><span>11/17</span><span>11/18</span><span>11/19</span><span>11/20</span><span>11/21</span><span>11/22</span></div>
+          <div class="legend" style="margin-top:12px"><span><b>2,147</b> PAGEVIEWS</span><span><b>486</b> VISITORS</span><span><b>97.4%</b> CDN HIT</span></div>
+        </div>
+        <div class="panel-foot"><span>STATIC FIRST / CLOUDFLARE</span><span>LATENCY 42ms</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>系统状态</h2><span>STATUS / NOW</span></div>
+        <div class="panel-body">
+          <div class="meter"><span>API p95</span><span class="bar"><i style="width:28%"></i></span><b>42 ms</b></div>
+          <div class="meter"><span>CDN HIT</span><span class="bar"><i style="width:97%"></i></span><b>97.4%</b></div>
+          <div class="meter"><span>QUEUE</span><span class="bar"><i style="width:6%"></i></span><b>0</b></div>
+          <div class="meter"><span>BACKUP</span><span class="bar"><i style="width:64%"></i></span><b>02:00</b></div>
+          <div class="meter"><span>ERRORS</span><span class="bar"><i style="width:3%"></i></span><b>0.02%</b></div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:8px;color:var(--muted-2);display:flex;justify-content:space-between"><span>LAST DEPLOY</span><span>2026-11-22 18:06</span></div>
+          <div style="margin-top:7px;font-family:var(--mono);font-size:8px;color:var(--muted-2);display:flex;justify-content:space-between"><span>BUILD</span><span>VITE + REACT / V2.0.0</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid panels" style="margin-top:14px">
+      <section class="panel" id="admin-messages">
+        <div class="panel-head"><h2>最近留言</h2><a href="/#/guestbook" class="mini" style="font-family:var(--mono);font-size:7px;color:var(--accent)">查看全部 →</a></div>
+        <div class="panel-body" style="padding:0 14px 4px">
+          <table class="table">
+            <thead><tr><th>访客</th><th>内容</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="adminMsgRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-foot"><span data-message-total>—</span><span>SPAM FILTER: ON</span></div>
+      </section>
+
+      <section class="panel" id="admin-applications">
+        <div class="panel-head"><h2>待审友链</h2><span data-app-head>APPLICATIONS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <table class="table">
+            <thead><tr><th>站点</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="adminAppRows"><tr><td colspan="4" class="mini">加载中…</td></tr></tbody>
+          </table>
+          <div style="display:flex;gap:6px;margin-top:12px"><button class="action" style="flex:1" data-action="refresh"><svg class="ic"><use href="#c-check"/></svg>刷新申请</button><a class="action" style="flex:1;justify-content:center;text-decoration:none" href="/#/friends"><svg class="ic"><use href="#c-arrow"/></svg>友链页</a></div>
+        </div>
+      </section>
+    </div>
+
+
+
+      <section class="panel" id="admin-posts" style="margin-top:14px">
+        <div class="panel-head"><h2>文章</h2><span id="adminPostHead">POSTS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <table class="table">
+            <thead><tr><th>日期</th><th>标题</th><th>标签</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="adminPostRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
+          </table>
+          <form id="postEditForm" class="admin-form" hidden>
+            <div class="field"><label>标题</label><input id="postEditTitle" maxlength="120" /></div>
+            <div class="field"><label>摘要</label><textarea id="postEditExcerpt" rows="3" maxlength="300"></textarea></div>
+            <div class="field"><label>标签（逗号分隔）</label><input id="postEditTags" maxlength="120" /></div>
+            <div class="form-actions">
+              <button type="submit" class="action primary">保存修改</button>
+              <button type="button" class="action" id="postEditCancel">取消</button>
+              <span class="mini" id="postEditNote"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="admin-collections" style="margin-top:14px">
+        <div class="panel-head"><h2>收藏集</h2><span id="adminCollectionHead">FRAGMENTS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <div class="cat-row" id="adminCatRow"></div>
+          <table class="table" style="margin-top:10px">
+            <thead><tr><th>编号</th><th>标题</th><th>分类</th><th>日期</th><th>操作</th></tr></thead>
+            <tbody id="adminPhotoRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="admin-friends" style="margin-top:14px">
+        <div class="panel-head"><h2>友链</h2><span id="adminFriendHead">FRIENDS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <table class="table">
+            <thead><tr><th>名称</th><th>地址</th><th>签名</th><th>操作</th></tr></thead>
+            <tbody id="adminFriendRows"><tr><td colspan="4" class="mini">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="admin-music" style="margin-top:14px">
+        <div class="panel-head"><h2>音乐盒</h2><span id="adminMusicHead">TRACKS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <table class="table">
+            <thead><tr><th>序号</th><th>标题</th><th>艺人</th><th>时长</th><th>操作</th></tr></thead>
+            <tbody id="adminMusicRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
+          </table>
+          <div class="manage-add" id="musicForm" style="margin-top:12px">
+            <input class="mini-input" id="musicTitle" placeholder="标题（必填）" />
+            <input class="mini-input" id="musicArtist" placeholder="艺人" />
+            <input class="mini-input" id="musicSrc" placeholder="音频地址 /assets/music/xxx.mp3（必填）" />
+            <input class="mini-input" id="musicCover" placeholder="封面地址 /assets/music/covers/xxx.jpg" />
+            <textarea class="mini-input" id="musicLyrics" rows="4" placeholder="歌词 LRC，例如 [00:06.00]第一句"></textarea>
+            <button class="mini-btn" id="musicAdd" type="button">添加到音乐盒</button>
+          </div>
+          <p class="mini" style="margin:10px 0 0">曲库保存在 data/music.json；删除后顺序会自动重排，前端播放器直接读 /api/go/site/music。</p>
+        </div>
+      </section>
+      <section class="panel" id="admin-users" style="margin-top:14px">
+        <div class="panel-head"><h2>用户</h2><span data-user-head>USERS / —</span></div>
+        <div class="panel-body" style="padding:4px 14px 10px">
+          <table class="table">
+            <thead><tr><th>邮箱</th><th>角色</th><th>邮箱验证</th><th>2FA</th><th>注册时间</th><th>操作</th></tr></thead>
+            <tbody id="adminUserRows"><tr><td colspan="6" class="mini">加载中…</td></tr></tbody>
+          </table>
+          <p class="mini" style="margin:10px 0 0">未验证的账号可以在这里直接重发验证邮件。</p>
+        </div>
+      </section>
+
+      <section class="panel" id="admin-mail" style="margin-top:14px">
+        <div class="panel-head"><h2>邮件通道</h2><span>SMTP / NOTIFY</span></div>
+        <div class="panel-body">
+          <div class="kv" id="mailStatus"><span class="mini">读取中…</span></div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <button class="action" style="flex:1" data-action="test-mail"><svg class="ic"><use href="#c-send"/></svg>发送测试邮件</button>
+            <button class="action" style="flex:1" data-action="refresh"><svg class="ic"><use href="#c-check"/></svg>刷新状态</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="admin-settings" style="margin-top:14px">
+        <div class="panel-head"><h2>站点设置</h2><span>RUNTIME / CONFIG</span></div>
+        <div class="panel-body">
+          <div class="kv" id="adminMeta"><span class="mini">读取中…</span></div>
+          <p class="mini" style="margin:10px 0 0">这些值来自服务端环境变量与数据文件位置；改完 .env.local 后重启 API 生效。</p>
+          <form id="settingsForm" class="admin-form" style="margin-top:12px">
+            <div class="field"><label>站点标题</label><input id="setTitle" maxlength="80" /></div>
+            <div class="field"><label>站点描述</label><textarea id="setDescription" rows="2" maxlength="200"></textarea></div>
+            <div class="field"><label>备案号</label><input id="setICP" maxlength="80" /></div>
+            <div class="field"><label>页脚诗句</label><input id="setFooter" maxlength="120" /></div>
+            <div class="form-actions">
+              <button type="submit" class="action primary">保存设置</button>
+              <span class="mini" id="settingsNote"></span>
+            </div>
+          </form>
+
+        </div>
+      </section>
+
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2>命令方块</h2><span>COMMAND BLOCK / QUICK ACTIONS</span></div>
+      <div class="panel-body">
+        <div class="actions">
+          <button class="action" data-scroll-to="#adminMsgRows"><svg class="ic"><use href="#c-chat"/></svg>审核留言</button>
+          <button class="action" data-scroll-to="#adminAppRows"><svg class="ic"><use href="#c-link"/></svg>处理友链</button>
+          <button class="action" data-action="test-mail"><svg class="ic"><use href="#c-send"/></svg>发送测试邮件</button>
+          <button class="action" data-action="refresh"><svg class="ic"><use href="#c-gear"/></svg>刷新数据</button>
+          <a class="action" href="/#/home"><svg class="ic"><use href="#c-arrow"/></svg>回到站点</a>
+        </div>
+        <p style="margin:12px 0 0;font-family:var(--mono);font-size:7px;color:var(--muted-2)">数据来自 /api/go/site/*，操作会立即写入 data/*.json。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  function tick(){
+    const d = new Date();
+    const bj = new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(d);
+    const g = k => (bj.find(x=>x.type===k)||{}).value;
+    const el = document.getElementById("now");
+    if(el) el.textContent = `2026-${g("month")}-${g("day")} ${g("hour")}:${g("minute")}`;
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+<script>
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+</script>
+<script>
+  (() => {
+    const el = document.getElementById("arrive");
+    if (!el) return;
+    const arriveParams = new URLSearchParams(location.search);
+    if (arriveParams.get("arrive") !== "1" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.remove();
+      return;
+    }
+    if (arriveParams.get("arrivefreeze") === "1") return;
+    const hide = () => {
+      el.classList.add("out");
+      setTimeout(() => el.remove(), 620);
+    };
+    const v = el.querySelector("video");
+    if (v) { try { v.play().catch(() => {}); } catch {} v.addEventListener("canplay", () => setTimeout(hide, 420), { once: true }); }
+    setTimeout(hide, 1500);
+  })();
+</script>
+<script src="/console.js?v=2"></script>
+<script src="/console-live.js?v=7"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

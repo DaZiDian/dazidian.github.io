@@ -1,0 +1,177 @@
+/**
+ * sync-content.mjs
+ * Pull the live article archive from https://dz1d.vip/api/blog (cached at data/blog-api.json)
+ * and regenerate:
+ *   - apps/web/src/mock/data.ts      (post metadata only, used by list views)
+ *   - apps/web/src/mock/articles.ts  (full markdown bodies, lazy-loaded by the reader)
+ *   - data/posts.json                (metadata + markdown, for seeding the Rust/Go APIs)
+ *
+ * Classification: technical write-ups => blog, personal notes / poems => diary.
+ * Descriptions are written by hand below so every card reads like a real summary,
+ * not a truncated first paragraph.
+ *
+ * Usage: node scripts/sync-content.mjs [--refetch]
+ */
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const cachePath = resolve(root, "data/blog-api.json");
+
+const META = {
+  19: {
+    kind: "blog",
+    tags: ["Reverse", "Android", "SQLCipher"],
+    excerpt: "从 MIUI 备份里手动拆出 QQ 的 SQLCipher 数据库：定位密钥、解盐值、绕开 HMAC 校验，最后从 4.2 GB 备份里导出 2996 张聊天图片的完整过程。",
+  },
+  18: {
+    kind: "blog",
+    tags: ["CTF", "内存取证", "WriteUp"],
+    excerpt: "2024 数信杯内存取证题「不安全的U盘」全解：用 Volatility 3 定位恶意 PDF、还原 frp 后门配置，并溯源攻击者留下的注册表痕迹。",
+  },
+  17: {
+    kind: "blog",
+    tags: ["网络", "TCP"],
+    excerpt: "从 TCP 三次握手讲到端口与服务识别：六个标志位、异常握手、SYN Flood 与 Nmap 扫描在攻防两端各自的用法。",
+  },
+  16: {
+    kind: "blog",
+    tags: ["网络", "基础"],
+    excerpt: "用 TCP/IP 五层模型把网络拆开看：应用层到物理层各自解决什么问题，抓包时每一层又该盯住哪些字段。",
+  },
+  15: {
+    kind: "diary",
+    tags: ["随笔", "诗"],
+    excerpt: "写在一场受挫之后的诗：勋章、委任状与复赛入场券都失效以后，怎么重新面对那个「失败的自己」。",
+  },
+  14: {
+    kind: "blog",
+    tags: ["CTF", "Web"],
+    excerpt: "第一次打内网 CTF 的复盘：robots.txt 泄露、SQL 注入、文件上传与流量分析，从 Web 题一路做到 Misc。",
+  },
+  13: {
+    kind: "blog",
+    tags: ["学习路线", "基础"],
+    excerpt: "网络安全学习路线的第 0 篇：为什么先学一门编程语言、计算机网络和操作系统，以及怎样用靶场把知识变成手感。",
+  },
+  12: {
+    kind: "diary",
+    tags: ["项目", "Cloudflare"],
+    excerpt: "用 Cloudflare Temp Email 搭的临时邮箱服务上线：访问地址、站点密码，以及适合拿去注册哪些平台。",
+  },
+  11: {
+    kind: "blog",
+    tags: ["学习路线", "自述"],
+    excerpt: "「从零开始的网络安全学习之路」的序章：从幼儿园拆 DVD 机讲起，聊聊为什么最后会走进网络安全这一行。",
+  },
+  10: {
+    kind: "diary",
+    tags: ["随笔", "生日"],
+    excerpt: "十九岁生日当天留下的一句话和一张照片。",
+  },
+  9: {
+    kind: "blog",
+    tags: ["团队", "Minecraft"],
+    excerpt: "DarkStation Minecraft Server 团队介绍：我们做什么、在哪里，以及把服务器收益捐给乡村与贫困地区的长期计划。",
+  },
+  8: {
+    kind: "blog",
+    tags: ["部署", "教程"],
+    excerpt: "从零把静态博客部署上线：Github 存代码、Vercel 自动构建、Cloudflare 接管 DNS 与 CDN 的完整步骤。",
+  },
+  7: {
+    kind: "diary",
+    tags: ["随笔"],
+    excerpt: "一句没写完的话。",
+  },
+  4: {
+    kind: "diary",
+    tags: ["诗"],
+    excerpt: "一首关于救赎与告别的短诗：从荒芜的囚笼到天穹降下的光，最后只留下一张字条。",
+  },
+  6: {
+    kind: "diary",
+    tags: ["诗", "自述"],
+    excerpt: "一组关于自我剖析的短句：愤世嫉俗、废墟里的园丁，以及把遗书烧成篝火的那个夜晚。",
+  },
+  5: {
+    kind: "blog",
+    tags: ["认证", "AI"],
+    excerpt: "花 99 元考下华为微认证，以及「三次微认证换 HCIA-AI 正式证书」的活动规则记录。",
+  },
+  3: {
+    kind: "diary",
+    tags: ["随笔"],
+    excerpt: "两个短句。",
+  },
+};
+
+async function loadApi() {
+  if (process.argv.includes("--refetch") || !existsSync(cachePath)) {
+    const res = await fetch("https://dz1d.vip/api/blog", { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
+    const json = await res.json();
+    writeFileSync(cachePath, JSON.stringify(json, null, 2));
+    console.log("fetched live archive ->", cachePath);
+  }
+  const raw = JSON.parse(readFileSync(cachePath, "utf8"));
+  return raw.data || raw;
+}
+
+function loadExistingData() {
+  const p = resolve(root, "apps/web/src/mock/data.ts");
+  const s = readFileSync(p, "utf8");
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  return JSON.parse(s.slice(start, end + 1));
+}
+
+const api = await loadApi();
+const previous = loadExistingData();
+
+const posts = api
+  .map(p => {
+    const meta = META[p.id];
+    if (!meta) throw new Error(`missing META for post ${p.id} (${p.title}) — add a hand-written description`);
+    const content = String(p.content || "")
+      // the original CMS exported one attachment as a blob: URL that only exists
+      // inside its own web app; drop it instead of shipping a broken image
+      .replace(/!\[[^\]]*\]\(blob:[^)]*\)/g, "")
+      .replace(/\n{3,}/g, "\n\n");
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      date: String(p.created_at || "").slice(0, 10),
+      updated: String(p.updated_at || "").slice(0, 10),
+      tags: meta.tags,
+      status: p.status || "published",
+      kind: meta.kind,
+      excerpt: meta.excerpt,
+      read: Math.max(1, Math.ceil(content.length / 380)),
+      content,
+    };
+  })
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+
+const listPosts = posts.map(({ content, ...rest }) => rest);
+const data = { posts: listPosts, messages: previous.messages, friends: previous.friends };
+
+const banner = "// Generated by scripts/sync-content.mjs — do not edit by hand.\n// Source: https://dz1d.vip/api/blog (cached in data/blog-api.json)\n";
+writeFileSync(
+  resolve(root, "apps/web/src/mock/data.ts"),
+  `${banner}export const DATA = ${JSON.stringify(data, null, 2)};\n`,
+);
+
+const articles = Object.fromEntries(posts.map(p => [p.slug, p.content]));
+writeFileSync(
+  resolve(root, "apps/web/src/mock/articles.ts"),
+  `${banner}export const ARTICLES: Record<string, string> = ${JSON.stringify(articles, null, 2)};\n`,
+);
+
+writeFileSync(resolve(root, "data/posts.json"), JSON.stringify(posts, null, 2));
+
+const diary = listPosts.filter(p => p.kind === "diary").length;
+console.log(`synced ${posts.length} posts (${diary} diary / ${posts.length - diary} blog)`);
+console.log(`markdown ${(posts.reduce((n, p) => n + p.content.length, 0) / 1024).toFixed(1)} KB -> articles.ts`);

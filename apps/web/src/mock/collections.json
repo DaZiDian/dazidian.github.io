@@ -1,0 +1,446 @@
+{
+  "categories": [
+    {
+      "id": "city",
+      "name": "城市",
+      "en": "CITY",
+      "photos": [
+        {
+          "id": "p-mvimg_20250720_185630",
+          "src": "/assets/collections/mvimg_20250720_185630.jpg",
+          "title": "红瓦与海平线",
+          "date": "2025.07.20",
+          "category": "city",
+          "label": "01 / CITY",
+          "note": "从老城的屋顶望出去，红瓦一直铺到海平线。",
+          "meta": {
+            "camera": "2203121C",
+            "aperture": "f/4.1",
+            "shutter": "1/100",
+            "iso": "ISO400",
+            "focal": "22mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-07-20 18:56:31"
+          }
+        },
+        {
+          "id": "p-mvimg_20250720_185635",
+          "src": "/assets/collections/mvimg_20250720_185635.jpg",
+          "title": "老城的屋顶",
+          "date": "2025.07.20",
+          "category": "city",
+          "label": "02 / CITY",
+          "note": "傍晚的风把云推得很低，屋顶还留着白天的余温。",
+          "meta": {
+            "camera": "2203121C",
+            "aperture": "f/1.9",
+            "shutter": "1/100",
+            "iso": "ISO100",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-07-20 18:56:35"
+          }
+        },
+        {
+          "id": "p-mvimg_20250720_185703",
+          "src": "/assets/collections/mvimg_20250720_185703.jpg",
+          "title": "云压红瓦",
+          "date": "2025.07.20",
+          "category": "city",
+          "label": "03 / CITY",
+          "note": "天空压下来，红瓦反而更亮了一点。",
+          "meta": {
+            "camera": "2203121C",
+            "aperture": "f/1.9",
+            "shutter": "1/100",
+            "iso": "ISO80",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-07-20 18:57:03"
+          }
+        },
+        {
+          "id": "p-mvimg_20250810_190108",
+          "src": "/assets/collections/mvimg_20250810_190108.jpg",
+          "title": "暮色巷口",
+          "date": "2025.08.10",
+          "category": "city",
+          "label": "04 / CITY",
+          "note": "路灯亮起之前，巷子先暗了下来。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/100",
+            "iso": "ISO500",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-10 19:01:08"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_090544",
+          "src": "/assets/collections/mvimg_20250815_090544.jpg",
+          "title": "晨间的路口",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "05 / CITY",
+          "note": "早高峰的出租车，和还没睡醒的街。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2683",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 09:05:44"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_154229",
+          "src": "/assets/collections/mvimg_20250815_154229.jpg",
+          "title": "去海边的路",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "06 / CITY",
+          "note": "沿着这条路一直走，就能闻到海。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2000",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 15:42:29"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_154332",
+          "src": "/assets/collections/mvimg_20250815_154332.jpg",
+          "title": "五月的风",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "07 / CITY",
+          "note": "广场中央那阵不会停的风。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2384",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 15:43:32"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_155131",
+          "src": "/assets/collections/mvimg_20250815_155131.jpg",
+          "title": "广场上的人潮",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "08 / CITY",
+          "note": "暑假的下午，人群比楼还密。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/10451",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 15:51:31"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_184111",
+          "src": "/assets/collections/mvimg_20250815_184111.jpg",
+          "title": "中山路的傍晚",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "09 / CITY",
+          "note": "招牌一个接一个亮起来。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/100",
+            "iso": "ISO200",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 18:41:12"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_205232",
+          "src": "/assets/collections/mvimg_20250815_205232.jpg",
+          "title": "夜行",
+          "date": "2025.08.15",
+          "category": "city",
+          "label": "10 / CITY",
+          "note": "车窗外的霓虹被拉成一条线。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/25",
+            "iso": "ISO500",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 20:52:32"
+          }
+        },
+        {
+          "id": "p-mvimg_20251109_175835",
+          "src": "/assets/collections/mvimg_20251109_175835.jpg",
+          "title": "散场之后",
+          "date": "2025.11.09",
+          "category": "city",
+          "label": "11 / CITY",
+          "note": "街空了，灯还亮着。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/14",
+            "iso": "ISO8000",
+            "focal": "9mm",
+            "location": "山东 · 潍坊",
+            "takenAt": "2025-11-09 17:58:36"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coast",
+      "name": "海岸",
+      "en": "COAST",
+      "photos": [
+        {
+          "id": "p-mvimg_20250815_090008",
+          "src": "/assets/collections/mvimg_20250815_090008.jpg",
+          "title": "防波堤的早晨",
+          "date": "2025.08.15",
+          "category": "coast",
+          "label": "01 / COAST",
+          "note": "海面很平，栏杆把城市挡在身后。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2000",
+            "iso": "ISO80",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 09:00:08"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_165421",
+          "src": "/assets/collections/mvimg_20250815_165421.jpg",
+          "title": "第一海水浴场",
+          "date": "2025.08.15",
+          "category": "coast",
+          "label": "02 / COAST",
+          "note": "遮阳伞、沙滩和挤在一起的人。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/1672",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 16:54:21"
+          }
+        },
+        {
+          "id": "p-mvimg_20250816_111356",
+          "src": "/assets/collections/mvimg_20250816_111356.jpg",
+          "title": "海与城",
+          "date": "2025.08.16",
+          "category": "coast",
+          "label": "03 / COAST",
+          "note": "栏杆外是海，栏杆内是城市。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/4180",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-16 11:13:56"
+          }
+        },
+        {
+          "id": "p-mvimg_20250831_150430",
+          "src": "/assets/collections/mvimg_20250831_150430.jpg",
+          "title": "礁石",
+          "date": "2025.08.31",
+          "category": "coast",
+          "label": "04 / COAST",
+          "note": "退潮后露出来的黑色礁石。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2567",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-31 15:04:30"
+          }
+        },
+        {
+          "id": "p-mvimg_20250831_150435",
+          "src": "/assets/collections/mvimg_20250831_150435.jpg",
+          "title": "远处的船",
+          "date": "2025.08.31",
+          "category": "coast",
+          "label": "05 / COAST",
+          "note": "一条小船停在海天交界的地方。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/4.1",
+            "shutter": "1/297",
+            "iso": "ISO50",
+            "focal": "22mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-31 15:04:35"
+          }
+        },
+        {
+          "id": "p-mvimg_20250831_151858",
+          "src": "/assets/collections/mvimg_20250831_151858.jpg",
+          "title": "滩涂",
+          "date": "2025.08.31",
+          "category": "coast",
+          "label": "06 / COAST",
+          "note": "海水退到很远，留下湿润的滩涂。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/1244",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-31 15:18:58"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arch",
+      "name": "建筑",
+      "en": "ARCH",
+      "photos": [
+        {
+          "id": "p-mvimg_20250815_164030",
+          "src": "/assets/collections/mvimg_20250815_164030.jpg",
+          "title": "青岛站",
+          "date": "2025.08.15",
+          "category": "arch",
+          "label": "01 / ARCH",
+          "note": "红顶的钟楼，出站就能看见。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2000",
+            "iso": "ISO80",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 16:40:30"
+          }
+        },
+        {
+          "id": "p-mvimg_20250815_171132",
+          "src": "/assets/collections/mvimg_20250815_171132.jpg",
+          "title": "回澜阁",
+          "date": "2025.08.15",
+          "category": "arch",
+          "label": "02 / ARCH",
+          "note": "栈桥尽头的小楼，海雾里也认得出。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/4.1",
+            "shutter": "1/177",
+            "iso": "ISO50",
+            "focal": "22mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 17:11:32"
+          }
+        },
+        {
+          "id": "p-mvimg_20251213_115446",
+          "src": "/assets/collections/mvimg_20251213_115446.jpg",
+          "title": "午后的楼",
+          "date": "2025.12.13",
+          "category": "arch",
+          "label": "03 / ARCH",
+          "note": "阳光落在楼面上，一格一格的窗。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/1261",
+            "iso": "ISO100",
+            "focal": "9mm",
+            "location": "山东 · 潍坊",
+            "takenAt": "2025-12-13 11:54:46"
+          }
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "name": "日常",
+      "en": "DAILY",
+      "photos": [
+        {
+          "id": "p-mvimg_20250815_192140",
+          "src": "/assets/collections/mvimg_20250815_192140.jpg",
+          "title": "晚饭",
+          "date": "2025.08.15",
+          "category": "daily",
+          "label": "01 / DAILY",
+          "note": "两碗面，一杯饮料，逛累了的一天。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/100",
+            "iso": "ISO200",
+            "focal": "9mm",
+            "location": "山东 · 青岛",
+            "takenAt": "2025-08-15 19:21:40"
+          }
+        },
+        {
+          "id": "p-mvimg_20251214_112311",
+          "src": "/assets/collections/mvimg_20251214_112311.jpg",
+          "title": "雪后",
+          "date": "2025.12.14",
+          "category": "daily",
+          "label": "02 / DAILY",
+          "note": "树枝上还挂着没化的雪。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/940",
+            "iso": "ISO50",
+            "focal": "9mm",
+            "location": "山东 · 潍坊",
+            "takenAt": "2025-12-14 11:23:11"
+          }
+        },
+        {
+          "id": "p-mvimg_20251214_112313",
+          "src": "/assets/collections/mvimg_20251214_112313.jpg",
+          "title": "冬天的街",
+          "date": "2025.12.14",
+          "category": "daily",
+          "label": "03 / DAILY",
+          "note": "雪把路边的颜色都盖住了。",
+          "meta": {
+            "camera": "Xiaomi 12S Ultra",
+            "aperture": "f/1.9",
+            "shutter": "1/2000",
+            "iso": "ISO80",
+            "focal": "9mm",
+            "location": "山东 · 潍坊",
+            "takenAt": "2025-12-14 11:23:13"
+          }
+        }
+      ]
+    }
+  ]
+}

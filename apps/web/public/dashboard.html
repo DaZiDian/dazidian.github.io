@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户中心 — DaZiDian's Blog</title>
+<link rel="preload" href="/assets/fonts/MinecraftAE.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/console.css?v=2">
+<script>
+(() => {
+  try {
+    const a = JSON.parse(localStorage.getItem("v2_auth") || "null");
+    if (!a) location.replace("index.html?login=1#/home");
+  } catch { location.replace("index.html?login=1#/home"); }
+})();
+</script>
+</head>
+<body data-console="member">
+<div class="arrive" id="arrive" aria-hidden="true">
+  <video src="/assets/portal.mp4" poster="assets/portal-poster.jpg" autoplay muted loop playsinline></video>
+  <div class="arrive-scrim"></div>
+  <div class="arrive-card">
+    <small>NETHER PORTAL / 入站</small>
+    <b>进入：用户中心</b>
+    <span>正在穿过下界传送门 / 即将进入</span>
+  </div>
+</div>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="c-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="c-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="c-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-6-6l-1 1M14 11a4 4 0 0 0-6-.5l-2 2a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="c-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></symbol>
+  <symbol id="c-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3M19 16a3 3 0 1 1-3-3"/></symbol>
+  <symbol id="c-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-5"/></symbol>
+  <symbol id="c-gear" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></symbol>
+  <symbol id="c-arrow" viewBox="0 0 24 24"><path d="M5 12h13M14 7l5 5-5 5"/></symbol>
+  <symbol id="c-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+  <symbol id="c-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
+  <symbol id="c-lock" viewBox="0 0 24 24"><path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a href="/" class="brand">
+    <img src="/assets/avatar.jpg" alt="DaZiDian">
+    <div><b>DAZIDIAN</b><small>MEMBER SPACE / V2.0.0</small></div>
+  </a>
+  <div class="crumb">MY SPACE / <b>概览</b></div>
+  <div class="top-actions">
+    <a href="/" class="ghost">← 公开站点</a>
+    <span class="pill"><i class="dot"></i> MEMBER</span>
+    <img class="top-avatar" src="/assets/avatar.jpg" alt="当前用户">
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="side-label">MY SPACE</div>
+    <a class="on" href="#overview" data-scroll-to="#overview"><svg class="ic"><use href="#c-grid"/></svg><span>概览</span></a>
+    <a href="#my-messages" data-scroll-to="#my-messages"><svg class="ic"><use href="#c-chat"/></svg><span>我的留言</span><span class="tag" data-nav-my-messages>—</span></a>
+    <a href="#my-apps" data-scroll-to="#my-apps"><svg class="ic"><use href="#c-link"/></svg><span>我的友链</span><span class="tag" data-nav-friends>—</span></a>
+    <a href="#my-likes" data-scroll-to="#my-likes"><svg class="ic"><use href="#c-star"/></svg><span>我点赞的</span><span class="tag" data-nav-collections>—</span></a>
+        <a href="#" data-open-lab><svg class="ic"><use href="#c-music"/></svg><span>杜比实验室</span><span class="tag">LAB</span></a>
+    <a href="/#/guestbook"><svg class="ic"><use href="#c-chat"/></svg><span>留言板</span></a>
+    <div class="side-label">ACCOUNT</div>
+    <a href="#security" data-scroll-to="#security"><svg class="ic"><use href="#c-shield"/></svg><span>安全</span><span class="tag">2FA</span></a>
+    <a href="#settings" data-scroll-to="#settings"><svg class="ic"><use href="#c-gear"/></svg><span>设置</span></a>
+    <div class="side-foot">
+      <div class="side-user"><img src="/assets/avatar.jpg" alt=""><div><b data-member-name>DaZiDian</b><small>MEMBER / LV.19</small></div></div>
+      <div class="side-ver"><span data-joined>JOINED —</span><span>ONLINE</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head" id="overview">
+      <div>
+        <div class="kicker">MEMBER / <b>OVERVIEW</b> / PERSONAL ARCHIVE</div>
+        <h1>我的空间</h1>
+        <p>你的留言、友链、收藏和账户状态都在这里。</p>
+      </div>
+      <div class="sync">ACCOUNT <b data-member-email>—</b><br><span data-member-role>MEMBER</span></div>
+    </div>
+
+    <section class="profile-banner">
+      <img src="/assets/avatar.jpg" alt="DaZiDian 头像">
+      <div>
+        <h2 data-member-name>DaZiDian</h2>
+        <p>青岛 · 网络安全 / Minecraft / 全栈 · 2007—present</p>
+        <div class="profile-tags"><span>SDCIT</span><span>MSA</span><span>DARKSTATION CEO</span><span>LV.19</span></div>
+      </div>
+      <div class="profile-stats">
+        <div><b data-profile-messages>—</b><span>留言</span></div>
+        <div><b data-profile-apps>—</b><span>申请</span></div>
+        <div><b data-profile-likes>—</b><span>点赞</span></div>
+        <div><b data-member-role>—</b><span>身份</span></div>
+      </div>
+    </section>
+
+    <div class="grid stats">
+      <article class="stat">
+        <div class="s-label"><span>我的留言</span><span>THIS MONTH</span></div>
+        <div class="s-value" data-my-messages>—</div>
+        <div class="s-note">来自本账户的留言</div>
+      </article>
+      <article class="stat gold">
+        <div class="s-label"><span>我的申请</span><span>APPLICATIONS</span></div>
+        <div class="s-value" data-my-apps>—</div>
+        <div class="s-note">我提交的友链申请</div>
+      </article>
+      <article class="stat">
+        <div class="s-label"><span>我点赞的</span><span>LIKES</span></div>
+        <div class="s-value" data-liked-count>—</div>
+        <div class="s-note" data-liked-note>—</div>
+      </article>
+      <article class="stat">
+        <div class="s-label"><span>两步验证</span><span>SECURITY</span></div>
+        <div class="s-value" data-2fa-state>—</div>
+        <div class="s-note">两步验证状态</div>
+      </article>
+    </div>
+
+    <div class="grid panels">
+      <section class="panel" id="my-messages">
+        <div class="panel-head"><h2>我的留言</h2><span data-my-messages-head>MY MESSAGES / —</span></div>
+        <div class="panel-body">
+          <ul class="comment-list" id="myMsgList"><li class="mini">加载中…</li></ul>
+          <a href="/#/guestbook" class="ghost" style="margin-top:10px">去留言板 <svg class="ic" style="width:12px;height:12px"><use href="#c-arrow"/></svg></a>
+        </div>
+      </section>
+
+      <section class="panel" id="security">
+        <div class="panel-head"><h2>账户安全</h2><span>SECURITY / CHECKLIST</span></div>
+        <div class="panel-body">
+          <div class="security-row" data-verify-row><svg class="ic"><use href="#c-mail"/></svg>邮箱验证<b data-verify-state>—</b>
+            <button class="mini-btn" id="resendVerify" style="margin-left:auto">重发验证</button></div>
+          <div class="security-row" id="security2fa"><svg class="ic"><use href="#c-shield"/></svg>两步验证<b class="warn" data-2fa-state>—</b>
+            <button class="mini-btn" id="twofaOpen" style="margin-left:auto">设置</button></div>
+          <div class="security-row"><svg class="ic"><use href="#c-lock"/></svg>登录方式<b data-login-methods>—</b></div>
+
+          <div id="twofaPanel" hidden style="margin-top:12px;border:1px solid var(--line);padding:12px;background:var(--panel-2,#141a13)">
+            <div id="twofaSetup" hidden>
+              <p class="mini">用 Microsoft / Google Authenticator 扫描二维码，或手动输入密钥。</p>
+              <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+                <img id="twofaQr" alt="2FA 二维码" width="150" height="150" style="background:#f7f4ea;padding:6px;border:1px solid var(--line)">
+                <div style="flex:1;min-width:220px">
+                  <p class="mini" style="margin:0 0 6px">密钥</p>
+                  <code id="twofaSecret" style="font-family:var(--mono);font-size:11px;color:var(--accent);word-break:break-all"></code>
+                  <label class="mini" style="display:block;margin:10px 0 4px">输入 Authenticator 里的 6 位数字</label>
+                  <input id="twofaCode" class="mini-input" inputmode="numeric" maxlength="6" placeholder="123456">
+                  <div style="display:flex;gap:8px;margin-top:8px">
+                    <button class="mini-btn" id="twofaEnable">确认开启</button>
+                    <button class="mini-btn" id="twofaCancel">取消</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="twofaActive" hidden>
+              <p class="mini">两步验证已开启。关闭前需要输入当前动态码或一个恢复码。</p>
+              <input id="twofaDisableCode" class="mini-input" placeholder="6 位动态码 / 恢复码">
+              <button class="mini-btn" id="twofaDisable" style="margin-left:8px">关闭两步验证</button>
+              <div id="twofaRecovery" hidden style="margin-top:10px">
+                <p class="mini" style="color:#e0b050">恢复码只显示这一次，请离线保存：</p>
+                <pre id="twofaRecoveryList" style="font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--text);white-space:pre-wrap"></pre>
+              </div>
+            </div>
+          </div>
+
+          <form id="passwordForm" style="margin-top:14px;display:grid;gap:8px;max-width:360px">
+            <b class="mini" style="font-size:8px;letter-spacing:.12em;color:var(--muted-2)">修改密码 / PASSWORD</b>
+            <input id="pwCurrent" class="mini-input" type="password" placeholder="当前密码" autocomplete="current-password">
+            <input id="pwNext" class="mini-input" type="password" placeholder="新密码（至少 8 位）" autocomplete="new-password">
+            <input id="pwConfirm" class="mini-input" type="password" placeholder="再输一次新密码" autocomplete="new-password">
+            <button class="mini-btn" type="submit" style="justify-self:start">保存密码</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="settings" style="margin-top:14px">
+        <div class="panel-head"><h2>账户设置</h2><span>SETTINGS / PROFILE</span></div>
+        <div class="panel-body" style="display:grid;gap:18px">
+          <form id="profileForm" style="display:grid;gap:8px;max-width:360px">
+            <b class="mini" style="font-size:8px;letter-spacing:.12em;color:var(--muted-2)">显示名称 / DISPLAY NAME</b>
+            <input id="profileName" class="mini-input" maxlength="32" placeholder="你的昵称">
+            <button class="mini-btn" type="submit" style="justify-self:start">保存名称</button>
+          </form>
+
+          <form id="emailForm" style="display:grid;gap:8px;max-width:420px">
+            <b class="mini" style="font-size:8px;letter-spacing:.12em;color:var(--muted-2)">换绑邮箱 / EMAIL</b>
+            <p class="mini" style="margin:0">当前：<span data-account-email>—</span>。新邮箱会收到确认链接，24 小时内有效。</p>
+            <input id="emailNext" class="mini-input" type="email" placeholder="新的邮箱地址">
+            <input id="emailPassword" class="mini-input" type="password" placeholder="当前密码（确认身份）">
+            <button class="mini-btn" type="submit" style="justify-self:start">发送确认邮件</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid panels" style="margin-top:14px">
+      <section class="panel" id="my-apps">
+        <div class="panel-head"><h2>我的友链</h2><a href="/#/friends" class="mini" style="font-family:var(--mono);font-size:7px;color:var(--accent)">查看友链页 →</a></div>
+        <div class="panel-body">
+          <div id="myApplications"><p class="mini">加载中…</p></div>
+          <div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
+            <b class="mini" style="font-size:8px;letter-spacing:.12em;color:var(--muted-2)">友链认领 / CLAIM</b>
+            <p class="mini" style="margin:6px 0">用申请友链时填写的邮箱认领，确认邮件通过后即可管理自己的友链资料。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="claimEmail" class="mini-input" type="email" placeholder="申请时的邮箱" style="flex:1;min-width:180px">
+              <input id="claimUrl" class="mini-input" placeholder="站点地址 https://…" style="flex:1;min-width:180px">
+              <button class="mini-btn" id="claimBtn">发送认领邮件</button>
+            </div>
+            <div id="myFriends" style="margin-top:12px"><p class="mini">加载中…</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="my-likes">
+        <div class="panel-head"><h2>我点赞的</h2><span>LIKES / RECENT</span></div>
+        <div class="panel-body">
+          <div class="collect-grid" id="recentLikes"><div class="collect"><b>加载中…</b><span>请稍候</span></div></div></div>
+          <a href="/#/collections" class="ghost" style="margin-top:10px">去收藏集逛逛 <svg class="ic" style="width:12px;height:12px"><use href="#c-arrow"/></svg></a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2>偏好</h2><span>PREFERENCES / LOCAL</span></div>
+      <div class="panel-body" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)">主题
+          <span style="width:22px;height:22px;background:#9bea62;border:1px solid #050805"></span>
+          <span style="width:22px;height:22px;background:#ff7a6a;border:1px solid #050805"></span>
+          <span style="width:22px;height:22px;background:#b15cff;border:1px solid #050805"></span>
+        </div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--muted-2)">默认配色 MOSS / 中文界面</div>
+        <a href="/" class="ghost" style="margin-left:auto">回到公开站点 <svg class="ic" style="width:12px;height:12px"><use href="#c-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+  try {
+    const a = JSON.parse(localStorage.getItem("v2_auth") || "null");
+    if (a) document.querySelectorAll("[data-member-name]").forEach(el => {
+      el.textContent = a.role === "owner" ? "DaZiDian" : a.email.split("@")[0];
+    });
+  } catch {}
+</script>
+<script>
+  (() => {
+    const el = document.getElementById("arrive");
+    if (!el) return;
+    const arriveParams = new URLSearchParams(location.search);
+    if (arriveParams.get("arrive") !== "1" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.remove();
+      return;
+    }
+    if (arriveParams.get("arrivefreeze") === "1") return;
+    const hide = () => {
+      el.classList.add("out");
+      setTimeout(() => el.remove(), 620);
+    };
+    const v = el.querySelector("video");
+    if (v) { try { v.play().catch(() => {}); } catch {} v.addEventListener("canplay", () => setTimeout(hide, 420), { once: true }); }
+    setTimeout(hide, 1500);
+  })();
+</script>
+<script src="/console.js?v=2"></script>
+<script src="/console-live.js?v=6"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

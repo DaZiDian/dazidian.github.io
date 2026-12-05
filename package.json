@@ -1,0 +1,35 @@
+{
+  "name": "dazidian-blog-v2",
+  "private": true,
+  "version": "2.0.0",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev": "pnpm --dir apps/web dev",
+    "build": "pnpm --dir apps/web build",
+    "prerender": "node scripts/prerender.mjs",
+    "sync": "node scripts/sync-content.mjs",
+    "sync:refetch": "node scripts/sync-content.mjs --refetch",
+    "smoke": "node scripts/smoke.mjs",
+    "build:cloudflare": "pnpm --dir apps/web build && pnpm run prerender && node scripts/verify-dist.mjs",
+    "deploy:cloudflare": "pnpm run build:cloudflare && npx wrangler pages deploy apps/web/dist --project-name dazidian-blog-v2",
+    "preview": "pnpm --dir apps/web preview",
+    "api:rust": "cargo run --manifest-path services/api-rust/Cargo.toml",
+    "api:go": "go -C services/api-go run .",
+    "check": "pnpm run check:web && pnpm run check:api && pnpm run check:rust && pnpm run check:go",
+    "check:web": "pnpm --dir apps/web exec tsc --noEmit",
+    "check:api": "tsc -p tsconfig.api.json",
+    "check:rust": "cargo check --manifest-path services/api-rust/Cargo.toml",
+    "check:go": "go -C services/api-go vet ./...",
+    "dev:all": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@vercel/node": "^36.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,2 @@
+# Hash routing is client-side; no SPA rewrite is needed.
+# Static assets such as /blog/<slug>/ must be served normally.
