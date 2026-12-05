@@ -251,7 +251,7 @@ function wrapSymbols(root) {
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
       const p = node.parentElement;
-      if (!p || skip.has(p.tagName) || p.closest(".sym") || p.closest(".md-body") || p.closest(".lyric-lines")) return;
+      if (!p || skip.has(p.tagName) || p.closest(".sym") || p.closest(".md-body") || p.closest(".lyric-lines") || p.closest(".footer-brand") || p.closest("[data-no-cfg]")) return;
       const next = cleanChars(node.nodeValue);
       if (next !== node.nodeValue) node.nodeValue = next;
     });
