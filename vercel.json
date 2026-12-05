@@ -5,6 +5,8 @@
   "installCommand": "pnpm install --frozen-lockfile --allow-build=esbuild",
   "framework": null,
   "rewrites": [
+    { "source": "/api/go/notify/test", "destination": "/api/admin/notify" },
+    { "source": "/api/go/health", "destination": "/api/meta/health" },
     { "source": "/api/health", "destination": "/api/meta/health" },
     { "source": "/api/config", "destination": "/api/meta/config" },
     { "source": "/api/go/collections", "destination": "/api/site/collections" },

@@ -86,6 +86,15 @@ async function messages(
     );
     return json(res, 200, { messages: list });
   }
+  if (id === "mine" && method === "GET") {
+    if (!claims) return json(res, 200, { messages: [] });
+    const list = await rows(
+      `select id, nickname, content, date, status, location, reply
+         from messages where lower(email) = lower($1) order by created_at desc limit 100`,
+      [claims.sub],
+    );
+    return json(res, 200, { messages: list });
+  }
   if (!id && method === "POST") {
     const b = await body<{ nickname?: string; content?: string; email?: string }>(req);
     const nickname = String(b.nickname || "").trim().slice(0, 24) || "游客";
@@ -108,7 +117,7 @@ async function messages(
   }
   if (id && (method === "PATCH" || method === "DELETE")) {
     if (!claims) return json(res, 401, { error: "unauthorized" });
-    const row = await one<{ email: string }>("select email, nickname from messages where id = $1", [id]);
+    const row = await one<{ email: string; nickname: string }>("select email, nickname from messages where id = $1", [id]);
     if (!row) return json(res, 404, { error: "not_found" });
     const owner = claims.role === "owner";
     if (!owner && row.email.toLowerCase() !== claims.sub.toLowerCase()) {
@@ -118,7 +127,16 @@ async function messages(
       await query("delete from messages where id = $1", [id]);
       return json(res, 200, { ok: true });
     }
-    const b = await body<{ content?: string }>(req);
+    const b = await body<{ content?: string; status?: string; reply?: string }>(req);
+    if (owner && typeof b.status === "string") {
+      const status = ["approved", "pending", "hidden"].includes(b.status) ? b.status : "pending";
+      const updated = await one("update messages set status = $2 where id = $1 returning *", [id, status]);
+      return json(res, 200, { message: updated });
+    }
+    if (owner && typeof b.reply === "string") {
+      const updated = await one("update messages set reply = $2 where id = $1 returning *", [id, b.reply.slice(0, 500)]);
+      return json(res, 200, { message: updated });
+    }
     const content = String(b.content || "").trim();
     if (!content) return json(res, 400, { error: "empty_content" });
     const updated = await one("update messages set content = $2 where id = $1 returning *", [id, content]);
@@ -162,19 +180,61 @@ async function friends(
     });
     return json(res, 200, { sent: true, to: email });
   }
-  if (sub === "applications" && method === "POST") {
-    const b = await body<Record<string, string>>(req);
-    const name = String(b.name || "").trim();
-    const url = String(b.url || "").trim();
-    const email = String(b.email || "").trim().toLowerCase();
-    if (!name || !url || !email) return json(res, 400, { error: "missing_fields" });
-    await query(
-      `insert into friend_apps (id, name, url, description, logo, email, message, date, status, ua, ip, created_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,'pending',$9,$10, now())`,
-      [newId(), name, url, String(b.desc || ""), String(b.logo || ""), email, String(b.message || ""), today(), UA(req).slice(0, 200), clientIP(req)],
-    );
-    return json(res, 200, { status: "pending" });
+  if (sub === "applications") {
+    if (method === "POST") {
+      const b = await body<Record<string, string>>(req);
+      const name = String(b.name || "").trim();
+      const url = String(b.url || "").trim();
+      const email = String(b.email || "").trim().toLowerCase();
+      if (!name || !url || !email) return json(res, 400, { error: "missing_fields" });
+      await query(
+        `insert into friend_apps (id, name, url, description, logo, email, message, date, status, ua, ip, created_at)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,'pending',$9,$10, now())`,
+        [newId(), name, url, String(b.desc || ""), String(b.logo || ""), email, String(b.message || ""), today(), UA(req).slice(0, 200), clientIP(req)],
+      );
+      return json(res, 200, { status: "pending" });
+    }
+    if (method === "GET") {
+      if (!claims || claims.role !== "owner") return json(res, 401, { error: "unauthorized" });
+      const list = await rows(
+        `select id, name, url, description as desc, logo, email, message, date, status
+           from friend_apps order by created_at desc limit 200`,
+      );
+      return json(res, 200, { applications: list });
+    }
+    return json(res, 405, { error: "method_not_allowed" });
   }
+
+  const friendId = sub;
+  if (friendId && (method === "PATCH" || method === "DELETE")) {
+    const row = await one<{ id: string; url: string; owner_email: string | null }>(
+      "select id, url, owner_email from friends where id = $1",
+      [friendId],
+    );
+    if (!row) return json(res, 404, { error: "not_found" });
+    const isOwner = claims?.role === "owner";
+    const isMine = !!claims && (row.owner_email || "").toLowerCase() === claims.sub.toLowerCase();
+    if (!isOwner && !isMine) return json(res, 401, { error: "unauthorized" });
+    if (method === "DELETE") {
+      await query("delete from friends where id = $1", [friendId]);
+      await query("delete from friend_health where lower(url) = lower($1)", [row.url]);
+      return json(res, 200, { ok: true });
+    }
+    const b = await body<Record<string, string>>(req);
+    await query(
+      `update friends set name = coalesce($2, name), description = coalesce($3, description),
+         logo = coalesce($4, logo), url = coalesce($5, url) where id = $1`,
+      [
+        friendId,
+        typeof b.name === "string" ? b.name : null,
+        typeof b.desc === "string" ? b.desc : typeof b.description === "string" ? b.description : null,
+        typeof b.logo === "string" ? b.logo : null,
+        typeof b.url === "string" ? b.url : null,
+      ],
+    );
+    return json(res, 200, { ok: true });
+  }
+
   if (method === "GET") {
     const list = await rows(
       "select id, name, url, description as desc, logo, since from friends order by created_at",

@@ -153,8 +153,8 @@ export async function apiRegister(email: string, password: string, name: string)
   return toRecord(payload, email);
 }
 
-export async function apiResendVerify(email: string): Promise<{ ok: boolean }> {
-  return post<{ ok: boolean }>("/api/go/auth/recovery", { action: "resend" });
+export async function apiResendVerify(email: string): Promise<{ ok: boolean; sent?: boolean }> {
+  return post<{ ok: boolean; sent?: boolean }>("/api/go/auth/email/resend", { email });
 }
 
 export async function apiForgot(email: string): Promise<{ ok: boolean; message?: string }> {

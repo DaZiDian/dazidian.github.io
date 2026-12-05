@@ -50,8 +50,16 @@ async function list(res: VercelResponse) {
 }
 
 async function categories(req: VercelRequest, res: VercelResponse, method: string, p: string[]) {
-  if (!owner(req)) return json(res, 401, { error: "unauthorized" });
   const id = p[1];
+  if (!id && method === "GET") {
+    const cats = await rows(
+      `select c.id, c.name, c.en, c.position, count(ph.id)::int as count
+         from collection_categories c left join collection_photos ph on ph.category_id = c.id
+        group by c.id order by c.position, c.name`,
+    );
+    return json(res, 200, { categories: cats });
+  }
+  if (!owner(req)) return json(res, 401, { error: "unauthorized" });
   if (!id && method === "POST") {
     const b = await body<{ name?: string; en?: string }>(req);
     const name = String(b.name || "").trim().slice(0, 16);
@@ -80,8 +88,15 @@ async function categories(req: VercelRequest, res: VercelResponse, method: strin
 }
 
 async function photos(req: VercelRequest, res: VercelResponse, method: string, p: string[]) {
-  if (!owner(req)) return json(res, 401, { error: "unauthorized" });
   const id = p[1];
+  if (!id && method === "GET") {
+    const list = await rows(
+      `select id, category_id, src, pattern, label, title, date, note, meta, position
+         from collection_photos order by position, date desc`,
+    );
+    return json(res, 200, { photos: list });
+  }
+  if (!owner(req)) return json(res, 401, { error: "unauthorized" });
   if (!id && method === "POST") {
     const b = await body<Record<string, string>>(req);
     const cat = String(b.category || "");
