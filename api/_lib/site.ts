@@ -449,6 +449,8 @@ async function playlists(
     const b = await body<{ song_id?: string }>(req);
     const songId = String(b.song_id || "");
     if (!songId) return json(res, 400, { error: "missing_song" });
+    const exists = await one("select 1 from songs where id = $1", [songId]);
+    if (!exists) return json(res, 404, { error: "song_not_found" });
     const pos = await one<{ n: string }>("select coalesce(max(position),0)+1 as n from playlist_songs where playlist_id = $1", [id]);
     await query(
       "insert into playlist_songs (playlist_id, song_id, position) values ($1,$2,$3) on conflict do nothing",
