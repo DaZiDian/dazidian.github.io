@@ -52,9 +52,8 @@ export async function loadSiteConfig(): Promise<SiteConfig> {
       ...data,
       social: { ...DEFAULT_CONFIG.social, ...(data.social || {}) },
     };
-    /* 老部署的 SITE_NAME 只有站名，没有副标题；本地配置更完整时以本地为准 */
-    const legacy = "DaZiDian's Blog";
-    if (current.name === legacy && DEFAULT_CONFIG.name !== legacy) current.name = DEFAULT_CONFIG.name;
+    /* 老部署的 SITE_NAME 只有站名，没有副标题；被污染的值也一律回落到本地配置 */
+    if (!current.name.startsWith("DaZiDian's Blog")) current.name = DEFAULT_CONFIG.name;
   } catch {
     current = DEFAULT_CONFIG;
   }
