@@ -62,6 +62,18 @@ function siteName(): string {
   return w.V2_SITE_NAME || "DaZiDian's Blog";
 }
 
+function syncDocTitle() {
+  const home = !location.hash || location.hash === "#/" || location.hash.startsWith("#/?");
+  const full = siteName();
+  if (home) {
+    if (document.title !== full) document.title = full;
+    return;
+  }
+  const head = document.title.split(" — ")[0] || "DaZiDian";
+  const next = `${head} — DaZiDian's Blog`;
+  if (document.title !== next && head !== "DaZiDian's Blog") document.title = next;
+}
+
 export function startMock() {
   if (started) return;
   started = true;
@@ -520,6 +532,14 @@ function wrapSymbols(root) {
   decorateTechChips();
   $$(".social .sg").forEach(el => el.setAttribute("aria-hidden", "true"));
   void loadSiteConfig().then(cfg => applySiteConfig(cfg));
+
+  /* 标题在任何路由/配置重写之后都收口成统一格式 */
+  const titleEl = document.querySelector("title");
+  if (titleEl) {
+    new MutationObserver(() => syncDocTitle()).observe(titleEl, { childList: true, characterData: true, subtree: true });
+  }
+  window.addEventListener("hashchange", () => setTimeout(syncDocTitle, 0));
+  syncDocTitle();
 
   function initSponsor() {
     const img = document.getElementById("sponsorQr") as HTMLImageElement | null;
