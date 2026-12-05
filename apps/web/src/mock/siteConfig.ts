@@ -71,7 +71,7 @@ export async function loadSiteConfig(): Promise<SiteConfig> {
   return current;
 }
 
-const SKIP_SELECTOR = ".md-body, pre, code, textarea, input, script, style, [data-no-cfg]";
+const SKIP_SELECTOR = ".md-body, pre, code, textarea, input, script, style, .footer-brand, [data-no-cfg]";
 
 function replaceText(cfg: SiteConfig) {
   const host = (() => {
@@ -151,6 +151,13 @@ function replaceText(cfg: SiteConfig) {
       const next = guard(v);
       if (next !== v) el.setAttribute(attr, next);
     });
+  });
+
+  /* 页脚品牌行由 React 每次路由重建（品牌 + 破折号 + 副标题三个节点），
+     单纯做字符串替换会把副标题再叠一遍；这里直接写死整行内容，
+     无论重渲染几次都只有一段签名。 */
+  document.querySelectorAll<HTMLElement>(".footer-brand b").forEach(el => {
+    if (el.textContent !== cfg.name) el.textContent = cfg.name;
   });
 }
 
