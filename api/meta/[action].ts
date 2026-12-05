@@ -39,6 +39,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return json(res, 200, siteConfig());
   }
 
+  if (action === "oauth") {
+    if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
+    const on = (v?: string) => !!v && v.length > 6;
+    return json(res, 200, {
+      github: on(process.env.GITHUB_CLIENT_ID) && on(process.env.GITHUB_CLIENT_SECRET),
+      google: on(process.env.GOOGLE_CLIENT_ID) && on(process.env.GOOGLE_CLIENT_SECRET),
+      microsoft: on(process.env.MICROSOFT_CLIENT_ID) && on(process.env.MICROSOFT_CLIENT_SECRET),
+      qq: false,
+    });
+  }
+
   if (action === "seed") {
     if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
     const claims = verify(bearer(req)) as { sub?: string; role?: string; scope?: string } | null;

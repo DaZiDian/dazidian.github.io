@@ -1915,7 +1915,7 @@ startBoot();
   const oauthReady = {};
   async function loadOAuthProviders() {
     try {
-      const res = await fetch("/api/go/auth/oauth/providers", { headers: { Accept: "application/json" } });
+      const res = await fetch("/api/meta/oauth", { headers: { Accept: "application/json" } });
       if (!res.ok) return;
       const map = await res.json();
       $$(".oauth-row button").forEach(button => {
