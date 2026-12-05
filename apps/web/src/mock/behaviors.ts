@@ -535,6 +535,24 @@ function wrapSymbols(root) {
   $$(".social .sg").forEach(el => el.setAttribute("aria-hidden", "true"));
   void loadSiteConfig().then(cfg => applySiteConfig(cfg));
 
+  /* 旧版本把 `{user:{role}}` 扁平化错了，缓存里可能留着 role="user"；
+     启动时用 /auth/me 校一次，顺便同步名字与验证状态。 */
+  void (async () => {
+    const cached = getAuth();
+    if (!cached?.token) return;
+    const me = await apiMe(cached.token);
+    if (!me) {
+      setAuth(null);
+      renderAuth();
+      return;
+    }
+    const role = me.role === "owner" ? "owner" : "user";
+    if (cached.role !== role || cached.name !== me.name || cached.email !== me.email) {
+      setAuth({ ...cached, email: me.email, role, name: me.name ?? cached.name });
+      renderAuth();
+    }
+  })();
+
   /* 标题在任何路由/配置重写之后都收口成统一格式 */
   const titleEl = document.querySelector("title");
   if (titleEl) {

@@ -117,13 +117,15 @@ async function post<T>(url: string, body: unknown, token?: string): Promise<T> {
 }
 
 function toRecord(payload: ApiPayload, fallbackEmail: string): AuthRecord {
-  const clean = String(payload.email || fallbackEmail).trim().toLowerCase();
+  /* The server answers with `{ token, user: {...} }`; older shape was flat. */
+  const data = ((payload as { user?: ApiPayload }).user || payload) as ApiPayload;
+  const clean = String(data.email || fallbackEmail).trim().toLowerCase();
   return {
     email: clean,
-    role: payload.role === "owner" ? "owner" : "user",
-    name: payload.name,
-    verified: payload.verified,
-    token: payload.token,
+    role: data.role === "owner" ? "owner" : "user",
+    name: data.name,
+    verified: data.verified,
+    token: (payload.token || data.token) as string | undefined,
     at: Date.now(),
   };
 }
@@ -166,7 +168,15 @@ export async function apiMe(token: string): Promise<{ email: string; role: strin
       headers: { authorization: `Bearer ${token}` },
     });
     if (!response.ok) return null;
-    return (await response.json()) as { email: string; role: string; name?: string };
+    const payload = (await response.json()) as {
+      email?: string;
+      role?: string;
+      name?: string;
+      user?: { email?: string; role?: string; name?: string };
+    };
+    const me = payload.user || payload;
+    if (!me.email) return null;
+    return { email: me.email, role: me.role || "user", name: me.name };
   } catch {
     return null;
   }
