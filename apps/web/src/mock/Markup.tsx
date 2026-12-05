@@ -1636,7 +1636,7 @@ export function MockMarkup() {
 </span>
 </a>
 {" "}
-<a href="https://t.me/daz1d1an" className="social" target="_blank" rel="noopener">
+<a href="https://t.me/dazidian" className="social" target="_blank" rel="noopener">
 <span className="sg">
 <img src="assets/icons/telegram.svg" alt="" />
 </span>
@@ -1672,7 +1672,7 @@ export function MockMarkup() {
 </span>
 </a>
 {" "}
-<a href="https://discordapp.com/users/daz1d1an" className="social" target="_blank" rel="noopener">
+<a href="https://discord.gg/dazidian" className="social" target="_blank" rel="noopener">
 <span className="sg">
 <img src="assets/icons/discord.svg" alt="" />
 </span>

@@ -32,7 +32,18 @@ export const DEFAULT_CONFIG: SiteConfig = {
   location: "QINGDAO, CN",
   coords: "36.06 N / 120.38 E",
   avatar: "/assets/avatar.jpg",
-  social: {},
+  social: {
+    github: "https://github.com/DaZiDian",
+    bilibili: "https://space.bilibili.com/386254163",
+    email: "mailto:dazidian@vip.qq.com",
+    qq: "https://wpa.qq.com/msgrd?v=3&uin=2489043224&site=qq&menu=yes",
+    telegram: "https://t.me/dazidian",
+    youtube: "https://www.youtube.com/@dazidian",
+    twitch: "https://www.twitch.tv/dazidian",
+    x: "https://x.com/dazidian",
+    steam: "https://steamcommunity.com/id/dazidian",
+    discord: "https://discord.gg/dazidian",
+  },
   version: "2.0.0",
 };
 
@@ -146,10 +157,11 @@ function replaceSocial(cfg: SiteConfig) {
     for (const [needle, target] of map) {
       if (!needle || !href.includes(needle)) continue;
       if (!target) {
-        // explicitly disabled in .env → hide the icon instead of exposing the demo link
+        // explicitly disabled in .env → hide the icon, but keep href so later
+        // config loads (or a re-apply) can still match and restore it
         a.style.display = "none";
-        a.removeAttribute("href");
       } else {
+        a.style.display = "";
         a.setAttribute("href", target);
       }
       break;
