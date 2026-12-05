@@ -9,7 +9,7 @@ export function MockMarkup() {
 {" "}
 <div id="loader" aria-label="正在进入世界">
 {" "}
-<video className="portal-video" id="bootVideo" src="assets/portal.mp4" poster="assets/portal-poster.jpg" autoPlay muted loop playsInline>
+<video className="portal-video" id="bootVideo" src="assets/portal.mp4" poster="assets/portal-poster.jpg" autoPlay muted playsInline preload="auto">
 </video>
 {" "}
 <div className="portal-scrim">

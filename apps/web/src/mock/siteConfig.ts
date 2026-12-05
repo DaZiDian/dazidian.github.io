@@ -21,7 +21,7 @@ export type SiteConfig = {
 };
 
 export const DEFAULT_CONFIG: SiteConfig = {
-  name: "DaZiDian's Blog",
+  name: "DaZiDian's Blog — 春風若有憐花意，可否許我再少年？",
   short_name: "DAZIDIAN",
   author: "DaZiDian",
   role: "站长",
@@ -52,6 +52,9 @@ export async function loadSiteConfig(): Promise<SiteConfig> {
       ...data,
       social: { ...DEFAULT_CONFIG.social, ...(data.social || {}) },
     };
+    /* 老部署的 SITE_NAME 只有站名，没有副标题；本地配置更完整时以本地为准 */
+    const legacy = "DaZiDian's Blog";
+    if (current.name === legacy && DEFAULT_CONFIG.name !== legacy) current.name = DEFAULT_CONFIG.name;
   } catch {
     current = DEFAULT_CONFIG;
   }
@@ -152,8 +155,13 @@ function replaceSocial(cfg: SiteConfig) {
 export function applySiteConfig(cfg: SiteConfig = current) {
   replaceSocial(cfg);
   replaceText(cfg);
-  const suffix = / — DaZiDian's Blog$/;
+  const w = window as Window & { V2_SITE_NAME?: string; V2_SITE_SHORT?: string };
+  w.V2_SITE_NAME = cfg.name;
+  w.V2_SITE_SHORT = cfg.short_name;
+  const homeTitle = /^DaZiDian's Blog/.test(document.title);
+  const suffix = / — DaZiDian's Blog.*$/;
   if (suffix.test(document.title)) document.title = document.title.replace(suffix, ` — ${cfg.name}`);
+  else if (homeTitle) document.title = cfg.name;
   const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (desc && cfg.tagline) desc.content = `${cfg.name} — ${cfg.tagline}`;
 }

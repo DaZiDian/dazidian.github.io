@@ -57,6 +57,11 @@ function decorateTechChips() {
   });
 }
 
+function siteName(): string {
+  const w = window as Window & { V2_SITE_NAME?: string };
+  return w.V2_SITE_NAME || "DaZiDian's Blog";
+}
+
 export function startMock() {
   if (started) return;
   started = true;
@@ -140,7 +145,7 @@ function run() {
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = name === "home" ? "DaZiDian's Blog — 个人技术博客与作品集" : `${titles[name] || "DaZiDian"} — DaZiDian's Blog`;
+    document.title = name === "home" ? siteName() : `${titles[name] || "DaZiDian"} — ${siteName()}`;
     if (push && location.hash !== `#/${name}`) history.pushState(null, "", `#/${name}`);
     closeMenu();
     window.scrollTo(0, 0);
@@ -593,7 +598,7 @@ function wrapSymbols(root) {
     };
     const body = v.querySelector("[data-reader-body]");
     body.innerHTML = `<p class="reader-loading">正在读取正文…</p>`;
-    document.title = `${post.title} — DaZiDian's Blog`;
+    document.title = `${post.title} — ${siteName()}`;
     setView("article", false);
     try {
       const mod = await import("./articles");
@@ -714,27 +719,49 @@ function wrapSymbols(root) {
       if (num) num.textContent = `${Math.round(pct)}%`;
     }, 90);
     const stop = () => { clearInterval(scenes); clearInterval(progress); };
-    /* 传送门视频至少要完整播一段时间，否则 canplay 一到就收场，只剩一闪而过的静帧 */
+    /* 每次进入都完整播一遍传送门：以视频 ended 为准，进度条跟着视频走 */
     const bootStart = performance.now();
-    const MIN_BOOT_MS = 2000;
-    let kicked = false;
-    const kick = () => {
-      if (kicked || bootDone) return;
-      kicked = true;
-      const rest = Math.max(350, MIN_BOOT_MS - (performance.now() - bootStart));
+    const MIN_BOOT_MS = 1200;
+    const MAX_BOOT_MS = 15000;
+    let finished = false;
+    const finish = () => {
+      if (finished || bootDone) return;
+      finished = true;
+      const rest = Math.max(0, MIN_BOOT_MS - (performance.now() - bootStart));
       setTimeout(() => { stop(); finishBoot(); }, rest);
     };
     const video = $("#bootVideo");
+    let durationMs = 0;
     if (video) {
+      video.loop = false;
       video.muted = true;
-      const kickPlay = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+      video.currentTime = 0;
+      const kickPlay = () => {
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      };
       kickPlay();
-      video.addEventListener("canplay", kickPlay, { once: true });
+      video.addEventListener("canplay", kickPlay);
+      video.addEventListener("playing", kickPlay);
       document.addEventListener("pointerdown", kickPlay, { once: true });
+      const readDuration = () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) durationMs = video.duration * 1000;
+      };
+      if (video.readyState >= 1) readDuration();
+      video.addEventListener("loadedmetadata", readDuration, { once: true });
+      video.addEventListener("ended", finish, { once: true });
+      /* 进度条实时跟随视频，播放进度就是加载进度 */
+      const videoProgress = setInterval(() => {
+        if (finished || !video.duration) return;
+        const ratio = Math.min(0.98, video.currentTime / video.duration);
+        const shown = Math.max(4, Math.round(ratio * 100));
+        if (fill) fill.style.width = `${shown}%`;
+        if (num) num.textContent = `${shown}%`;
+      }, 120);
+      // 视频被拦截或加载失败时的兜底
+      setTimeout(() => { clearInterval(videoProgress); }, MAX_BOOT_MS);
     }
-    if (video && video.readyState >= 2) kick();
-    else if (video) video.addEventListener("canplay", kick, { once: true });
-    setTimeout(() => { stop(); finishBoot(); }, 2800);
+    setTimeout(finish, MAX_BOOT_MS);
     const skip = $("[data-skip]");
     if (skip) skip.addEventListener("click", () => { bootSkipped = true; stop(); finishBoot(); });
   }
