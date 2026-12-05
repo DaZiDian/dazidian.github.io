@@ -1604,10 +1604,18 @@ startBoot();
     }
   }
 
-  async function makeQr(text) {
+  async function makeQr(text: string) {
+    /* qrcode 的浏览器入口是 toCanvas(canvas, text, opts)；直接 toDataURL(text, opts)
+       会把它当成 canvas 参数，返回 undefined，页面上就是一张破图 */
     const mod = await import("qrcode");
     const QRCode = (mod as any).default || mod;
-    return QRCode.toDataURL(text, { margin: 1, width: 220, color: { dark: "#1d241bff", light: "#fbf8efff" } });
+    const canvas = document.createElement("canvas");
+    await QRCode.toCanvas(canvas, text, {
+      margin: 1,
+      width: 220,
+      color: { dark: "#1d241bff", light: "#fbf8efff" },
+    });
+    return canvas.toDataURL("image/png");
   }
 
   function ensureTwofaModal() {
@@ -1670,10 +1678,12 @@ startBoot();
     body.innerHTML = '<p class="twofa-note">正在生成密钥…</p>';
     try {
       const setup = await apiTwoFASetup(auth.token);
-      const qr = await makeQr(setup.otpauth);
+      const qr = await makeQr(setup.otpauth).catch(() => "");
       body.innerHTML = `
         <p class="twofa-note">用 Microsoft / Google Authenticator 扫描二维码，或手动输入下面的密钥。</p>
-        <div class="twofa-qr"><img alt="TOTP 二维码" src="${qr}"></div>
+        ${qr
+          ? `<div class="twofa-qr"><img alt="TOTP 二维码" src="${qr}"></div>`
+          : `<p class="twofa-note dim">二维码生成失败，请改用下面的手动密钥添加。</p>`}
         <code class="twofa-secret">${esc(String(setup.secret).replace(/(.{4})/g, "$1 ").trim())}</code>
         <p class="twofa-note dim">应用名：${esc(setup.issuer)} · 账户：${esc(setup.account)}</p>
         <label class="field"><span>输入 Authenticator 里的 6 位数字</span><input id="twofaCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></label>
