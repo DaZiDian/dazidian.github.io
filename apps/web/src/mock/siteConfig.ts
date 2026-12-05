@@ -159,7 +159,9 @@ export function applySiteConfig(cfg: SiteConfig = current) {
   w.V2_SITE_SHORT = cfg.short_name;
   const homeTitle = /^DaZiDian's Blog/.test(document.title);
   const suffix = / — DaZiDian's Blog.*$/;
-  if (suffix.test(document.title)) document.title = document.title.replace(suffix, ` — ${cfg.name}`);
+  const brand = "DaZiDian's Blog";
+  const tail = cfg.name.startsWith(brand) ? brand : cfg.name;
+  if (suffix.test(document.title)) document.title = document.title.replace(suffix, ` — ${tail}`);
   else if (homeTitle) document.title = cfg.name;
   const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (desc && cfg.tagline) desc.content = `${cfg.name} — ${cfg.tagline}`;
