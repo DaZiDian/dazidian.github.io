@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { bearer, body, json, preflight } from "../_lib/http.js";
-import { verify } from "../_lib/jwt.js";
-import { one, query, rows } from "../_lib/db.js";
-import { newId } from "../_lib/users.js";
+import { bearer, body, json, preflight } from "./http.js";
+import { verify } from "./jwt.js";
+import { one, query, rows } from "./db.js";
+import { newId } from "./users.js";
 
 type Claims = { sub: string; role: string; scope?: string };
 
@@ -12,12 +12,10 @@ function owner(req: VercelRequest): boolean {
 }
 
 function parts(req: VercelRequest): string[] {
-  const raw = req.query.path ?? (req.query as Record<string, unknown>)["...path"];
-  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  const fromQuery = list.flatMap((p) => String(p).split("/")).filter(Boolean);
-  if (fromQuery.length) return fromQuery;
+  const injected = (req as VercelRequest & { __segs?: string[] }).__segs;
+  if (injected) return injected;
   const url = String(req.url || "").split("?")[0];
-  const m = url.match(/\/api\/collections(?:\/(.*))?$/);
+  const m = url.match(/\/api\/(?:go\/)?collections(?:\/(.*))?$/);
   return m && m[1] ? m[1].split("/").filter(Boolean) : [];
 }
 
