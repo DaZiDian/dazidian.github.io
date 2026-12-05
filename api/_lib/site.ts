@@ -4,6 +4,7 @@ import { verify } from "./jwt.js";
 import { newId } from "./users.js";
 import { one, query, rows } from "./db.js";
 import { siteConfig } from "./config.js";
+import { issueChallenge } from "./pow.js";
 import { mailConfigured, sendMail } from "./mail.js";
 
 type Claims = { sub: string; role: string; scope?: string };
@@ -37,6 +38,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     switch (head) {
       case "config":
         return json(res, 200, siteConfig());
+      case "pow":
+        if (method !== "POST") return json(res, 405, { error: "method_not_allowed" });
+        return json(res, 200, issueChallenge(clientIP(req)));
       case "messages":
         return messages(req, res, method, p, claims);
       case "friends":

@@ -5,12 +5,13 @@
   "installCommand": "pnpm install --frozen-lockfile --allow-build=esbuild",
   "framework": null,
   "rewrites": [
+    { "source": "/api/health", "destination": "/api/meta/health" },
+    { "source": "/api/config", "destination": "/api/meta/config" },
+    { "source": "/api/go/site/:path*", "destination": "/api/site/:path*" },
     { "source": "/api/go/collections/:path*", "destination": "/api/site/collections/:path*" },
     { "source": "/api/go/collections", "destination": "/api/site/collections" },
     { "source": "/api/collections/:path*", "destination": "/api/site/collections/:path*" },
     { "source": "/api/collections", "destination": "/api/site/collections" },
-    { "source": "/api/go/site/:path*", "destination": "/api/site/:path*" },
-    { "source": "/api/go/site", "destination": "/api/site" },
     { "source": "/api/go/:path*", "destination": "/api/:path*" }
   ],
   "headers": [
