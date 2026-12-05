@@ -141,7 +141,7 @@ function replaceText(cfg: SiteConfig) {
 
 function replaceSocial(cfg: SiteConfig) {
   const map: Array<[string, string]> = [
-    ["mailto:dazidian@vip.qq.com", cfg.social.email],
+    ["mailto:dazidian@vip.qq.com", cfg.social.email || (cfg.email ? `mailto:${cfg.email}` : "")],
     ["github.com/DaZiDian", cfg.social.github],
     ["space.bilibili.com/386254163", cfg.social.bilibili],
     ["wpa.qq.com/msgrd", cfg.social.qq],

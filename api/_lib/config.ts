@@ -33,7 +33,7 @@ export function siteConfig(): SiteConfig {
     social: {
       github: env("SOCIAL_GITHUB", ""),
       bilibili: env("SOCIAL_BILIBILI", ""),
-      email: env("SOCIAL_EMAIL", ""),
+      email: env("SOCIAL_EMAIL", "") || (env("SITE_EMAIL", "") ? `mailto:${env("SITE_EMAIL", "")}` : ""),
       qq: env("SOCIAL_QQ", ""),
       wechat: env("SOCIAL_WECHAT", ""),
       telegram: env("SOCIAL_TELEGRAM", ""),
