@@ -3,6 +3,7 @@ import { bearer, body, json, preflight } from "../_lib/http.js";
 import { rows } from "../_lib/db.js";
 import { siteConfig } from "../_lib/config.js";
 import { verify } from "../_lib/jwt.js";
+import postsIndex from "../_lib/posts-index.json" with { type: "json" };
 
 /**
  * Small meta endpoints, grouped in one function to stay inside the Hobby
@@ -48,6 +49,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       microsoft: on(process.env.MICROSOFT_CLIENT_ID) && on(process.env.MICROSOFT_CLIENT_SECRET),
       qq: false,
     });
+  }
+
+  if (action === "posts") {
+    // The article bodies live in the client bundle; the console only needs the
+    // index, so this stays a tiny public read.
+    if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
+    return json(res, 200, { posts: postsIndex, count: (postsIndex as unknown[]).length });
   }
 
   if (action === "seed") {

@@ -9,6 +9,7 @@
     { "source": "/api/go/health", "destination": "/api/meta/health" },
     { "source": "/api/health", "destination": "/api/meta/health" },
     { "source": "/api/config", "destination": "/api/meta/config" },
+    { "source": "/api/posts", "destination": "/api/meta/posts" },
     { "source": "/api/go/collections", "destination": "/api/site/collections" },
     { "source": "/api/go/collections/:path*", "destination": "/api/site/collections/:path*" },
     { "source": "/api/collections", "destination": "/api/site/collections" },
