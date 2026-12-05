@@ -28,6 +28,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (action === "music") return musicRoute(req, res);
     if (action === "friends") return friendsRoute(req, res);
     if (action === "notify") return notifyRoute(req, res);
+    if (action === "users") return usersRoute(req, res);
     return json(res, 404, { error: "not_found" });
   } catch (err) {
     return json(res, 500, { error: "server_error", message: String((err as Error).message) });
@@ -105,6 +106,17 @@ async function friendsRoute(req: VercelRequest, res: VercelResponse) {  const ur
   if (req.method === "GET") {
     const friends = await rows("select id, name, url, description as desc, logo, since from friends order by created_at");
     return json(res, 200, { friends });
+  }
+  return json(res, 405, { error: "method_not_allowed" });
+}
+
+async function usersRoute(req: VercelRequest, res: VercelResponse) {
+  const email = String(req.query.email || "").trim().toLowerCase();
+  if (req.method === "DELETE" && email) {
+    await query("delete from oauth_accounts where lower(email) = lower($1)", [email]);
+    await query("delete from email_changes where lower(email) = lower($1)", [email]);
+    const gone = await rows<{ id: string }>("delete from users where lower(email) = lower($1) returning id", [email]);
+    return json(res, 200, { ok: true, deleted: gone.length });
   }
   return json(res, 405, { error: "method_not_allowed" });
 }

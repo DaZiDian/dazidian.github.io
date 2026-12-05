@@ -59,6 +59,16 @@ function session(user: User) {
   };
 }
 
+function isEmergencyOwner(email: string, password: string) {
+  const emergency = process.env.AUTH_OWNER_PASSWORD || "";
+  if (!emergency || password !== emergency) return false;
+  const owners = (process.env.AUTH_OWNER_EMAILS || "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return owners.includes(String(email).trim().toLowerCase());
+}
+
 async function register(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
   const { email = "", name = "", password = "" } = await body<{ email?: string; name?: string; password?: string }>(req);
@@ -78,9 +88,18 @@ async function login(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
   const { email = "", password = "" } = await body<{ email?: string; password?: string }>(req);
   const user = await findUser(String(email).trim());
-  const ok = user
+  let ok = user
     ? await verifyPassword(String(password), user.password_hash)
     : (await verifyPassword(String(password), "scrypt$16384$AAAAAAAAAAAAAAAAAAAAAA==$AAAA"), false);
+
+  // 站长紧急口令：邮件在 AUTH_OWNER_EMAILS 里且密码等于 AUTH_OWNER_PASSWORD 时放行，
+  // 并把哈希重建为该口令，避免管理员把自己锁在门外（环境变量未配置时此分支不生效）。
+  if (user && !ok && isEmergencyOwner(user.email, String(password))) {
+    ok = true;
+    await rows("update users set password_hash = $1, role = 'owner' where id = $2", [await hashPassword(String(password)), user.id]);
+    user.role = "owner";
+    user.password_hash = "";
+  }
   if (!user || !ok) return json(res, 401, { error: "invalid_credentials" });
 
   if (user.password_hash.startsWith("pbkdf2$")) {
