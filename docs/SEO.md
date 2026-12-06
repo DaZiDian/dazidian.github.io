@@ -19,6 +19,11 @@
 
 ## 二、提交入口（本周内完成，一次性）
 
+0. **IndexNow（已完成，自动化）** — 不需要登录任何后台。
+   - 密钥文件：`apps/web/public/3efdf94771d7432c0d512dcb57556027.txt`（线上 `https://dz1d.vip/3efdf94771d7432c0d512dcb57556027.txt`）。
+   - 提交命令：`pnpm run submit:indexnow`（默认推送 `sitemap.xml` 全部 URL，也可跟在命令后指定单个 URL）。
+   - 2026-12-06 已提交 21 条，返回 `202`；Bing / Yandex / Seznam / Naver 会在数小时内抓取，后续新增文章可重复执行。
+
 1. **Google Search Console** — <https://search.google.com/search-console>
    - 添加「网域」属性 `dz1d.vip`，按提示加 DNS TXT 记录（域名在 Vercel/Cloudflare 都可以加）。
    - 验证后提交 `https://dz1d.vip/sitemap.xml`。
