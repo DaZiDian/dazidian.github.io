@@ -20,7 +20,9 @@
     "check:api": "tsc -p tsconfig.api.json",
     "check:rust": "cargo check --manifest-path services/api-rust/Cargo.toml",
     "check:go": "go -C services/api-go vet ./...",
-    "dev:all": "node scripts/dev.mjs"
+    "dev:all": "node scripts/dev.mjs",
+    "submit:indexnow": "node scripts/submit-indexnow.mjs",
+    "seo:ping": "node scripts/submit-indexnow.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
