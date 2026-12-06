@@ -1,0 +1,19 @@
+{
+  "works": [
+    { "no": "01", "status": "ACTIVE", "name": "StarWave-Dark", "desc": "A beautiful dark theme：为长时间阅读与写作降低视觉噪音。", "tags": ["THEME", "CSS"], "url": "https://github.com/DaZiDian/StarWave-Dark" },
+    { "no": "02", "status": "BETA", "name": "Z1D1anSFW", "desc": "Software Framework：个人网络安全实验与自动化框架。", "tags": ["SECURITY", "FRAMEWORK"], "url": "https://github.com/DaZiDian/Z1D1anSFW" },
+    { "no": "03", "status": "LAB", "name": "getMinecraftPython", "desc": "Python 脚本解析 Minecraft 官方源：版本、依赖与下载信息。", "tags": ["PYTHON", "MINECRAFT"], "url": "https://github.com/DaZiDian/getMinecraftPython" },
+    { "no": "04", "status": "WIP", "name": "LinHexShell", "desc": "Linux Hex Shell：在终端里直接查看与编辑二进制。", "tags": ["LINUX", "HEX"], "url": "https://github.com/DaZiDian/LinHexShell" },
+    { "no": "05", "status": "LAB", "name": "DFC", "desc": "Document Format Converter：文档格式转换工具。", "tags": ["CONVERTER", "CLI"], "url": "https://github.com/DaZiDian/DFC" },
+    { "no": "06", "status": "OPEN", "name": "zh_CN_NeoForgeDocumentation", "desc": "NeoForge 文档中文翻译，让模组开发者少读一点英文。", "tags": ["DOCS", "MINECRAFT"], "url": "https://github.com/DaZiDian/zh_CN_NeoForgeDocumentation" }
+  ],
+  "diary": [
+    { "date": "04.29", "title": "A bad day.", "desc": "写在一场受挫之后的诗：勋章、委任状与复赛入场券都失效以后，怎么重新面对那个「失败的自己」。", "tags": ["随笔", "2 MIN"], "slug": "a-bad-day" },
+    { "date": "04.01", "title": "DZID.VIP 临时邮局成立！", "desc": "用 Cloudflare Temp Email 搭的临时邮箱服务上线：访问地址、站点密码，以及适合拿去注册哪些平台。", "tags": ["项目", "1 MIN"], "slug": "dzid-vip-临时邮局成立" },
+    { "date": "03.25", "title": "19 y.o.", "desc": "十九岁生日当天留下的一句话和一张照片。", "tags": ["随笔", "1 MIN"], "slug": "19-y-o" },
+    { "date": "12.05", "title": "forget_it", "desc": "一句没写完的话。", "tags": ["随笔", "1 MIN"], "slug": "forget-it" },
+    { "date": "11.29", "title": "who-am-i", "desc": "一组关于自我剖析的短句：愤世嫉俗、废墟里的园丁，以及把遗书烧成篝火的那个夜晚。", "tags": ["诗", "2 MIN"], "slug": "who-am-i" },
+    { "date": "11.22", "title": "光的箴言", "desc": "一首关于救赎与告别的短诗：从荒芜的囚笼到天穹降下的光，最后只留下一张字条。", "tags": ["诗", "1 MIN"], "slug": "i_will_miss_you_4ever" },
+    { "date": "11.21", "title": "绚烂后枯萎", "desc": "两个短句。", "tags": ["随笔", "1 MIN"], "slug": "shouxindeqiangwei" }
+  ]
+}

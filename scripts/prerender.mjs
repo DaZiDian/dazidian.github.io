@@ -302,6 +302,107 @@ if (fs.existsSync(collectionsPath)) {
   extraPages.push({ path: "/collections/", date: "2026-12-06", priority: "0.6" });
 }
 
+// ---- /works/ and /diary/ (structure mirrored from the SPA, links point at real pages) ----
+const staticPagesPath = path.join(root, "data", "static-pages.json");
+if (fs.existsSync(staticPagesPath)) {
+  const extra = JSON.parse(fs.readFileSync(staticPagesPath, "utf8"));
+
+  const works = extra.works || [];
+  if (works.length) {
+    const body = `
+      <h1>个人作品</h1>
+      <div class="meta"><span>${works.length} 个项目</span><span>${works.filter((w) => w.status === "ACTIVE" || w.status === "OPEN").length} 个已发布</span><span>持续更新</span></div>
+      <article>
+        <p>不再跳转 GitHub。这里保留每个项目的来路、状态和可以继续拆下去的部分；每个项目都记录背景、技术选择、当前状态和下一步。</p>
+        ${works
+          .map(
+            (work) => `
+        <h2>${esc(work.no)} / ${esc(work.name)} <small style="color:#8ea084;font-size:14px">${esc(work.status)}</small></h2>
+        <p>${esc(work.desc)}</p>
+        <p style="color:#8ea084;font-size:14px">${esc((work.tags || []).join(" · "))} · <a href="${esc(work.url)}" rel="noopener">查看仓库</a></p>`,
+          )
+          .join("\n")}
+      </article>
+      <a class="back" href="/#/works">在交互版里查看</a>`;
+    const html = pageShell({
+      title: `个人作品 — ${SITE_NAME}`,
+      description: "DaZiDian（大大大字典）的开源项目：StarWave-Dark、Z1D1anSFW、getMinecraftPython、LinHexShell、DFC、zh_CN_NeoForgeDocumentation。",
+      canonical: abs("/works/"),
+      ogType: "website",
+      body,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: `个人作品 — ${SITE_NAME}`,
+        url: abs("/works/"),
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: works.length,
+          itemListElement: works.map((work, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "SoftwareSourceCode",
+              name: work.name,
+              description: work.desc,
+              codeRepository: work.url,
+              programmingLanguage: (work.tags || [])[0],
+            },
+          })),
+        },
+      },
+    });
+    fs.mkdirSync(path.join(dist, "works"), { recursive: true });
+    fs.writeFileSync(path.join(dist, "works", "index.html"), html);
+    extraPages.push({ path: "/works/", date: "2026-12-06", priority: "0.7" });
+  }
+
+  const diary = extra.diary || [];
+  if (diary.length) {
+    const body = `
+      <h1>日志</h1>
+      <div class="meta"><span>${diary.length} 条</span><span>随笔 / 诗 / 项目</span><span>持续更新</span></div>
+      <article>
+        <p>技术之外的记录：一段没写完的话、一次受挫之后的诗、十九岁生日当天的一句话。</p>
+        <ul>
+          ${diary
+            .map(
+              (entry) =>
+                `<li><a href="/posts/${encodeURIComponent(entry.slug)}/">${esc(entry.title)}</a> — ${esc(entry.date)}，${esc((entry.tags || []).join(" / "))}<br /><span style="color:#8ea084">${esc(entry.desc)}</span></li>`,
+            )
+            .join("\n          ")}
+        </ul>
+      </article>
+      <a class="back" href="/#/diary">在交互版里查看</a>`;
+    const html = pageShell({
+      title: `日志 — ${SITE_NAME}`,
+      description: "DaZiDian 的日志：随笔、诗与项目记录。",
+      canonical: abs("/diary/"),
+      ogType: "website",
+      body,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: `日志 — ${SITE_NAME}`,
+        url: abs("/diary/"),
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: diary.length,
+          itemListElement: diary.map((entry, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: abs(`/posts/${encodeURIComponent(entry.slug)}/`),
+            name: entry.title,
+          })),
+        },
+      },
+    });
+    fs.mkdirSync(path.join(dist, "diary"), { recursive: true });
+    fs.writeFileSync(path.join(dist, "diary", "index.html"), html);
+    extraPages.push({ path: "/diary/", date: "2026-12-06", priority: "0.6" });
+  }
+}
+
 const items = posts
   .map(
     (post) => `    <item>
