@@ -12,7 +12,18 @@
 
   function readAuth() {
     try {
-      state.auth = JSON.parse(localStorage.getItem("v2_auth") || "null");
+      const raw = JSON.parse(localStorage.getItem("v2_auth") || "null");
+      const user = raw && (raw.user || raw.profile) ? (raw.user || raw.profile) : {};
+      state.auth = raw
+        ? {
+            ...raw,
+            ...user,
+            role: (user && user.role) || raw.role || "user",
+            name: user.name || raw.name || "",
+            email: user.email || raw.email || "",
+            token: raw.token || (user && user.token) || "",
+          }
+        : null;
     } catch {
       state.auth = null;
     }
