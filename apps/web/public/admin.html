@@ -9,8 +9,9 @@
 (() => {
   try {
     const a = JSON.parse(localStorage.getItem("v2_auth") || "null");
-    if (!a) location.replace("index.html?login=1#/home");
-    else if (a.role !== "owner") location.replace("index.html?denied=admin#/home");
+    const role = a && (a.user && a.user.role) || a && a.role;
+    if (!a || !a.token) location.replace("index.html?login=1#/home");
+    else if (role !== "owner") location.replace("index.html?denied=admin#/home");
   } catch { location.replace("index.html?login=1#/home"); }
 })();
 </script>

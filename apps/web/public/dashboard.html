@@ -11,7 +11,7 @@
 (() => {
   try {
     const a = JSON.parse(localStorage.getItem("v2_auth") || "null");
-    if (!a) location.replace("index.html?login=1#/home");
+    if (!a || !a.token) location.replace("index.html?login=1#/home");
   } catch { location.replace("index.html?login=1#/home"); }
 })();
 </script>
