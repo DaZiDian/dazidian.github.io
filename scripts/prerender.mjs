@@ -195,6 +195,113 @@ const postsIndex = pageShell({
 fs.mkdirSync(path.join(dist, "posts"), { recursive: true });
 fs.writeFileSync(path.join(dist, "posts", "index.html"), postsIndex);
 
+// ---- static pages for about / collections (crawlable content, not just the SPA) ----
+const extraPages = [];
+
+const aboutHtml = pageShell({
+  title: `关于 DaZiDian（大大大字典） — ${SITE_NAME}`,
+  description: "DaZiDian，网名大大大字典（DZID），SDCIT 网络安全技术专业学生，做渗透测试、防火墙、数据恢复与服务器运维；Minecraft 服务端开发者，DarkStation 联合创始人兼 CEO。",
+  canonical: abs("/about/"),
+  ogType: "profile",
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "关于 DaZiDian（大大大字典）",
+    url: abs("/about/"),
+    mainEntity: {
+      "@type": "Person",
+      name: "DaZiDian",
+      alternateName: ["大大大字典", "DZID"],
+      jobTitle: "网络安全 / Minecraft 服务端 / 全栈",
+      description: "SDCIT 网络安全技术专业，做渗透测试、防火墙、数据恢复与服务器运维；Minecraft 服务端开发者，熟悉 Folia / Velocity。",
+      url: abs("/"),
+      image: `${siteUrl}/img/LOGO.jpg`,
+      address: { "@type": "PostalAddress", addressLocality: "青岛", addressRegion: "山东", addressCountry: "CN" },
+      sameAs: [
+        "https://github.com/DaZiDian",
+        "https://space.bilibili.com/386254163",
+        "https://t.me/dazidian",
+        "https://x.com/dazidian",
+      ],
+    },
+  },
+  body: `
+      <h1>关于 DaZiDian（大大大字典）</h1>
+      <div class="meta"><span>QINGDAO, CN</span><span>SDCIT 网络安全技术专业</span><span>19 y.o.</span></div>
+      <article>
+        <p>我是 <strong>DaZiDian</strong>，网名 <strong>大大大字典</strong>，也被叫作 <strong>DZID</strong>。一个在青岛长大的 19 岁青年，正在把好奇心拆成可以运行的系统。</p>
+        <h2>我在做什么</h2>
+        <p>SDCIT 网络安全技术专业。做渗透测试、防火墙、数据恢复与服务器运维；也是 Minecraft 服务端开发者，熟悉 Folia / Velocity，DarkStation 联合创始人兼 CEO。</p>
+        <h2>这个站点</h2>
+        <p>这里是「生存日志」：技术笔记、CTF WriteUp、作品与收藏集。站点自 2007 年的 DarkStation 时代一路迭代到今天的 v2.0.0，前端用 React + Vite 复刻早期原型，接口跑在 Vercel Functions 与 Prisma Postgres 上。</p>
+        <h2>找我</h2>
+        <ul>
+          <li>GitHub：<a href="https://github.com/DaZiDian" rel="me">github.com/DaZiDian</a></li>
+          <li>Bilibili：<a href="https://space.bilibili.com/386254163" rel="me">space.bilibili.com/386254163</a></li>
+          <li>Telegram：<a href="https://t.me/dazidian" rel="me">t.me/dazidian</a></li>
+          <li>X：<a href="https://x.com/dazidian" rel="me">x.com/dazidian</a></li>
+          <li>邮箱：<a href="mailto:dazidian@vip.qq.com">dazidian@vip.qq.com</a></li>
+        </ul>
+      </article>
+      <a class="back" href="/">回到主页（交互版）</a>`,
+});
+fs.mkdirSync(path.join(dist, "about"), { recursive: true });
+fs.writeFileSync(path.join(dist, "about", "index.html"), aboutHtml);
+extraPages.push({ path: "/about/", date: "2026-12-06", priority: "0.7" });
+
+const collectionsPath = path.join(root, "data", "collections.json");
+if (fs.existsSync(collectionsPath)) {
+  const collections = JSON.parse(fs.readFileSync(collectionsPath, "utf8"));
+  const cats = Array.isArray(collections) ? [] : collections.categories || [];
+  const photos = cats.flatMap((cat) => (cat.photos || []).map((photo) => ({ ...photo, category: cat.name || cat.slug })));
+  const images = photos.map((photo) => ({
+    "@type": "ImageObject",
+    contentUrl: abs(photo.src || ""),
+    name: photo.title,
+    description: photo.note || "",
+    datePublished: String(photo.date || "").replace(/\./g, "-"),
+  }));
+  const body = `
+      <h1>收藏集</h1>
+      <div class="meta"><span>${photos.length} 张</span><span>${cats.length} 个分类</span><span>持续更新</span></div>
+      <article>
+        <p>日常拍下的片段：城市、海岸、建筑与日常。按分类整理，点击标题可回到交互版查看大图与 EXIF。</p>
+        ${cats
+          .map(
+            (cat) => `
+        <h2>${esc(cat.name || cat.slug)}（${(cat.photos || []).length}）</h2>
+        <ul>
+          ${(cat.photos || [])
+            .map(
+              (photo) =>
+                `<li><a href="/#/collections">${esc(photo.title)}</a> — ${esc(String(photo.date || "").replace(/\./g, "-"))}${photo.note ? `，${esc(photo.note)}` : ""}</li>`,
+            )
+            .join("\n          ")}
+        </ul>`,
+          )
+          .join("\n")}
+      </article>
+      <a class="back" href="/#/collections">在交互版里查看大图</a>`;
+  const html = pageShell({
+    title: `收藏集 — ${SITE_NAME}`,
+    description: `DaZiDian 的收藏集：${photos.length} 张照片，${cats.map((c) => c.name || c.slug).join("、")}。`,
+    canonical: abs("/collections/"),
+    ogType: "website",
+    body,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ImageGallery",
+      name: "收藏集 — DaZiDian's Blog",
+      url: abs("/collections/"),
+      numberOfItems: photos.length,
+      image: images.slice(0, 24),
+    },
+  });
+  fs.mkdirSync(path.join(dist, "collections"), { recursive: true });
+  fs.writeFileSync(path.join(dist, "collections", "index.html"), html);
+  extraPages.push({ path: "/collections/", date: "2026-12-06", priority: "0.6" });
+}
+
 const items = posts
   .map(
     (post) => `    <item>
@@ -227,6 +334,12 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${esc(siteUrl)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>${esc(abs("/posts/"))}</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+${extraPages
+  .map(
+    (page) =>
+      `  <url><loc>${esc(abs(page.path))}</loc><lastmod>${esc(page.date)}</lastmod><changefreq>weekly</changefreq><priority>${page.priority}</priority></url>`,
+  )
+  .join("\n")}
 ${postPages
   .map(
     (page) =>
@@ -252,5 +365,5 @@ fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(dist, "robots.txt"), robots);
 
 console.log(
-  `prerender: ${posts.length} feed items, ${postPages.length} post pages, ${posts.length + 4} sitemap urls`,
+  `prerender: ${posts.length} feed items, ${postPages.length} post pages, ${extraPages.length} static pages, ${posts.length + 4 + extraPages.length} sitemap urls`,
 );
