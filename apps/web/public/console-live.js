@@ -418,7 +418,7 @@
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
     set("photoLabel", p ? p.label : "");
     set("photoTitle", p ? p.title : "");
-    set("photoDesc", p ? p.desc : "");
+    set("photoDesc", p ? (p.note ?? p.desc) : "");
     set("photoDate", p ? p.date : "");
     set("photoSrc", p ? p.src : "");
     const save = $("#photoSave");
@@ -438,8 +438,7 @@
       const photos = cats.flatMap((c) => (c.photos || []).map((p) => ({ ...p, categoryName: c.name, category: p.category || c.slug || c.id })));
       setText("#adminCollectionHead", "FRAGMENTS / " + photos.length);
       $("#adminCatRow").innerHTML = cats.map((c) => '<span class="badge">' + esc(c.name) + " · " + (c.photos || []).length + "</span>").join(" ");
-      body.innerHTML = photos.map((p) => '<tr><td class="mono">' + esc(p.label || "") + '</td><td><b>' + esc(p.title || "") + '</b><br><span class="mini">' + esc(p.src || "") + '</span></td><td>' + esc(p.categoryName) + '</td><td class="mono">' + esc(p.date || "") + '</td><td><button class="mini-btn" data-edit-photo="' + esc(p.id) + '">编辑</button> <button class="mini-btn danger" data-del-photo="' + esc(p.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">还没有照片。</td></tr>';
-      $$("[data-edit-photo]").forEach((btn) => btn.addEventListener("click", () => {
+      body.innerHTML = photos.map((p) => '<tr><td class="mono">' + esc(p.label || "") + '</td><td><b>' + esc(p.title || "") + '</b><br><span class="mini">' + esc(p.src || "") + '</span></td><td>' + esc(p.categoryName) + '</td><td class="mono">' + esc(p.date || "") + '</td><td><button class="mini-btn" data-edit-photo="' + esc(p.id) + '">编辑</button> <button class="mini-btn danger" data-del-photo="' + esc(p.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">还没有照片。</td></tr>';      $$("[data-edit-photo]").forEach((btn) => btn.addEventListener("click", () => {
         const item = photos.find((p) => String(p.id) === String(btn.dataset.editPhoto));
         if (item) fillPhotoForm(item, cats);
       }));
@@ -452,6 +451,8 @@
         } catch (err) { toast("删除失败：" + err.message); }
       }));
       const save = $("#photoSave");
+      const selCat = $("#photoCategory");
+      if (selCat && !selCat.options.length) fillPhotoForm(null, cats);
       if (save && !save.dataset.bound) {
         save.dataset.bound = "1";
         save.addEventListener("click", async () => {
@@ -463,7 +464,7 @@
             category,
             label: ($("#photoLabel")?.value || "").trim(),
             title,
-            desc: ($("#photoDesc")?.value || "").trim(),
+            note: ($("#photoDesc")?.value || "").trim(),
             date: ($("#photoDate")?.value || "").trim(),
             src,
           };
