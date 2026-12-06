@@ -339,11 +339,12 @@
 
   function fillFriendForm(f) {
     editingFriend = f ? f.url : "";
-    setText("#friendName", f ? f.name : "");
-    setText("#friendUrl", f ? f.url : "");
-    setText("#friendDesc", f ? f.desc || "" : "");
-    setText("#friendLogo", f ? f.logo || "" : "");
-    setText("#friendSince", f ? f.since || "" : "");
+    const setVal = (sel, v) => { const el = $(sel); if (el) el.value = v || ""; };
+    setVal("#friendName", f ? f.name : "");
+    setVal("#friendUrl", f ? f.url : "");
+    setVal("#friendDesc", f ? f.desc || "" : "");
+    setVal("#friendLogo", f ? f.logo || "" : "");
+    setVal("#friendSince", f ? f.since || "" : "");
     const save = $("#friendSave");
     const cancel = $("#friendCancel");
     if (save) save.textContent = f ? "保存修改" : "添加友链";
