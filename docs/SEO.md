@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | 文章页 | `/posts/<slug>/` | 每篇 Markdown 渲染成独立 HTML，带 `<title>`、description、canonical、`BlogPosting` JSON-LD |
 | 文章索引 | `/posts/` | `CollectionPage`，列出全部文章 |
+| 关于页 | `/about/` | `AboutPage`，把 DaZiDian / 大大大字典 / DZID 写进正文与 JSON-LD，是「实体合并」的锚点 |
+| 收藏集 | `/collections/` | `ImageGallery`，23 张照片按 4 个分类列出，带标题/日期/说明 |
 | 站点地图 | `/sitemap.xml` | 首页 + `/posts/` + 17 篇文章 + privacy/terms |
 | 抓取规则 | `/robots.txt` | 放行全站，屏蔽 `/api/`、`/admin.html`、`/dashboard.html` |
 | RSS | `/feed.xml` | 条目指向静态文章页 |
