@@ -102,23 +102,29 @@ async function photos(req: VercelRequest, res: VercelResponse, method: string, p
     const cat = String(b.category || "");
     if (!cat) return json(res, 400, { error: "missing_category" });
     const pos = await one<{ n: string }>("select coalesce(max(position),0)+1 as n from collection_photos");
-    const row = await one(
-      `insert into collection_photos (id, category_id, src, pattern, label, title, date, note, meta, position)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10) returning *`,
-      [
-        newId(),
-        cat,
-        String(b.src || ""),
-        String(b.pattern || "p1"),
-        String(b.label || ""),
-        String(b.title || ""),
-        String(b.date || ""),
-        String(b.note || ""),
-        JSON.stringify(b.meta ? JSON.parse(String(b.meta)) : {}),
-        Number(pos?.n || 1),
-      ],
-    );
-    return json(res, 200, { photo: row });
+    const wantedId = /^p-[a-z0-9_-]{4,80}$/i.test(String(b.id || "")) ? String(b.id) : newId();
+    try {
+      const row = await one(
+        `insert into collection_photos (id, category_id, src, pattern, label, title, date, note, meta, position)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10) returning *`,
+        [
+          wantedId,
+          cat,
+          String(b.src || ""),
+          String(b.pattern || "p1"),
+          String(b.label || ""),
+          String(b.title || ""),
+          String(b.date || ""),
+          String(b.note || ""),
+          JSON.stringify(b.meta ? JSON.parse(String(b.meta)) : {}),
+          Number(pos?.n || 1),
+        ],
+      );
+      return json(res, 200, { photo: row });
+    } catch (err) {
+      if (String((err as { code?: string }).code) === "23505") return json(res, 409, { error: "exists" });
+      throw err;
+    }
   }
   if (id && method === "PATCH") {
     const b = await body<Record<string, string>>(req);
