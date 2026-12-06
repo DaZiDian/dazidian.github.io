@@ -103,6 +103,7 @@ async function photos(req: VercelRequest, res: VercelResponse, method: string, p
     if (!cat) return json(res, 400, { error: "missing_category" });
     const pos = await one<{ n: string }>("select coalesce(max(position),0)+1 as n from collection_photos");
     const wantedId = /^p-[a-z0-9_-]{4,80}$/i.test(String(b.id || "")) ? String(b.id) : newId();
+    const wantedPos = Number.isFinite(Number(b.position)) ? Number(b.position) : Number(pos?.n || 1);
     try {
       const row = await one(
         `insert into collection_photos (id, category_id, src, pattern, label, title, date, note, meta, position)
@@ -117,7 +118,7 @@ async function photos(req: VercelRequest, res: VercelResponse, method: string, p
           String(b.date || ""),
           String(b.note || ""),
           JSON.stringify(b.meta ? JSON.parse(String(b.meta)) : {}),
-          Number(pos?.n || 1),
+          wantedPos,
         ],
       );
       return json(res, 200, { photo: row });
@@ -134,9 +135,10 @@ async function photos(req: VercelRequest, res: VercelResponse, method: string, p
          label = coalesce(nullif($3,''), label),
          date = coalesce(nullif($4,''), date),
          note = coalesce(nullif($5,''), note),
-         category_id = coalesce(nullif($6,''), category_id)
+         category_id = coalesce(nullif($6,''), category_id),
+         position = coalesce($7::int, position)
        where id = $1 returning *`,
-      [id, String(b.title || "").trim(), String(b.label || "").trim(), String(b.date || "").trim(), String(b.note || "").trim(), String(b.category || "")],
+      [id, String(b.title || "").trim(), String(b.label || "").trim(), String(b.date || "").trim(), String(b.note || "").trim(), String(b.category || ""), Number.isFinite(Number(b.position)) ? Number(b.position) : null],
     );
     return json(res, 200, { photo: row });
   }
