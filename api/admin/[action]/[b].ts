@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { bearer, json, preflight } from "../../_lib/http.js";
 import { verify } from "../../_lib/jwt.js";
-import { query } from "../../_lib/db.js";
+import { rows, query } from "../../_lib/db.js";
 import { siteConfig } from "../../_lib/config.js";
 
 type Claims = { sub: string; role: string; scope?: string };
@@ -22,6 +22,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (action === "music" && req.method === "DELETE" && id) {
       await query("delete from songs where id = $1", [id]);
+      return json(res, 200, { ok: true });
+    }
+    if (action === "music" && req.method === "PATCH" && id) {
+      const b = (req.body || {}) as Record<string, unknown>;
+      const str = (k: string) => (typeof b[k] === "string" ? String(b[k]) : undefined);
+      const changed = await rows<{ id: string }>(
+        `update songs set
+           title = coalesce($2, title),
+           artist = coalesce($3, artist),
+           album = coalesce($4, album),
+           src = coalesce($5, src),
+           cover = coalesce($6, cover),
+           lyrics = coalesce($7, lyrics)
+         where id = $1
+         returning id`,
+        [id, str("title"), str("artist"), str("album"), str("src"), str("cover"), str("lyrics")],
+      );
+      if (!changed.length) return json(res, 404, { error: "not_found" });
       return json(res, 200, { ok: true });
     }
     if (action === "posts") {

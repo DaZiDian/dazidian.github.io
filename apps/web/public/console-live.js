@@ -240,6 +240,21 @@
     $("#postEditCancel").addEventListener("click", () => { $("#postEditForm").hidden = true; editingSlug = ""; });
   }
 
+  let editingSong = "";
+
+  function fillMusicForm(s) {
+    editingSong = s ? String(s.id) : "";
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+    set("musicTitle", s ? s.title : "");
+    set("musicArtist", s ? s.artist : "");
+    set("musicSrc", s ? s.src : "");
+    set("musicCover", s ? s.cover : "");
+    set("musicLyrics", s ? s.lyrics : "");
+    const add = $("#musicAdd");
+    if (add) add.textContent = s ? "保存修改" : "添加到音乐盒";
+    if (s) { const t = $("#musicTitle"); if (t) t.focus(); }
+  }
+
   async function loadMusicPanel() {
     const body = $("#adminMusicRows");
     if (!body) return;
@@ -252,12 +267,17 @@
       const v = Number(s) || 0;
       return Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
     };
-    body.innerHTML = songs.map((s, i) => '<tr><td class="mono">' + String(i + 1).padStart(2, "0") + '</td><td><b>' + esc(s.title || "—") + '</b><br><span class="mini">' + esc(s.src || "") + '</span></td><td class="mini">' + esc(s.artist || "—") + '</td><td class="mono">' + fmt(s.duration) + '</td><td><button class="mini-btn danger" data-del-song="' + esc(s.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">音乐盒还是空的。</td></tr>';
+    body.innerHTML = songs.map((s, i) => '<tr><td class="mono">' + String(i + 1).padStart(2, "0") + '</td><td><b>' + esc(s.title || "—") + '</b><br><span class="mini">' + esc(s.src || "") + '</span></td><td class="mini">' + esc(s.artist || "—") + '</td><td class="mono">' + fmt(s.duration) + '</td><td><button class="mini-btn" data-edit-song="' + esc(s.id) + '">编辑</button> <button class="mini-btn danger" data-del-song="' + esc(s.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">音乐盒还是空的。</td></tr>';
+    $$("[data-edit-song]").forEach((btn) => btn.addEventListener("click", () => {
+      const item = songs.find((s) => String(s.id) === String(btn.dataset.editSong));
+      if (item) fillMusicForm(item);
+    }));
     $$("[data-del-song]").forEach((btn) => btn.addEventListener("click", async () => {
       if (!confirm("从音乐盒里删除这首？")) return;
       try {
         await api("/api/go/admin/music/" + encodeURIComponent(btn.dataset.delSong), { method: "DELETE" });
         toast("已从音乐盒移除");
+        if (editingSong === btn.dataset.delSong) fillMusicForm(null);
         await loadMusicPanel();
       } catch (err) { toast("删除失败：" + err.message); }
     }));
@@ -270,45 +290,132 @@
       const title = ($("#musicTitle").value || "").trim();
       const src = ($("#musicSrc").value || "").trim();
       if (!title || !src) { toast("标题和音频地址都要填"); return; }
+      const payload = {
+        title,
+        artist: ($("#musicArtist").value || "").trim(),
+        album: "",
+        src,
+        cover: ($("#musicCover").value || "").trim(),
+        lyrics: ($("#musicLyrics").value || "").trim(),
+      };
+      btn.disabled = true;
       try {
-        await api("/api/go/admin/music", {
-          method: "POST",
-          body: JSON.stringify({
-            title,
-            artist: ($("#musicArtist").value || "").trim(),
-            album: "",
-            src,
-            cover: ($("#musicCover").value || "").trim(),
-            lyrics: ($("#musicLyrics").value || "").trim(),
-            duration: 0,
-          }),
-        });
-        toast("已加入音乐盒：" + title);
-        ["musicTitle", "musicArtist", "musicSrc", "musicCover", "musicLyrics"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; });
+        if (editingSong) {
+          await api("/api/go/admin/music/" + encodeURIComponent(editingSong), { method: "PATCH", body: JSON.stringify(payload) });
+          toast("已保存：" + title);
+        } else {
+          await api("/api/go/admin/music", { method: "POST", body: JSON.stringify({ ...payload, duration: 0 }) });
+          toast("已加入音乐盒：" + title);
+        }
+        fillMusicForm(null);
         await loadMusicPanel();
-      } catch (err) { toast("添加失败：" + err.message); }
+      } catch (err) { toast("保存失败：" + err.message); }
+      finally { btn.disabled = false; }
     });
+  }
+
+  let editingFriend = "";
+
+  function friendFormValues() {
+    return {
+      name: ($("#friendName") || {}).value || "",
+      url: ($("#friendUrl") || {}).value || "",
+      desc: ($("#friendDesc") || {}).value || "",
+      logo: ($("#friendLogo") || {}).value || "",
+      since: ($("#friendSince") || {}).value || "",
+    };
+  }
+
+  function fillFriendForm(f) {
+    editingFriend = f ? f.url : "";
+    setText("#friendName", f ? f.name : "");
+    setText("#friendUrl", f ? f.url : "");
+    setText("#friendDesc", f ? f.desc || "" : "");
+    setText("#friendLogo", f ? f.logo || "" : "");
+    setText("#friendSince", f ? f.since || "" : "");
+    const save = $("#friendSave");
+    const cancel = $("#friendCancel");
+    if (save) save.textContent = f ? "保存修改" : "添加友链";
+    if (cancel) cancel.hidden = !f;
+    ($("#friendName") || {}).focus && $("#friendName").focus();
   }
 
   async function loadFriendsPanel() {
     const body = $("#adminFriendRows");
     if (!body) return;
     try {
-      const res = await api("/api/go/site/friends");
+      const res = await api("/api/go/admin/friends");
       const list = res.friends || [];
       setText("#adminFriendHead", "FRIENDS / " + list.length);
-      body.innerHTML = list.map((f) => '<tr><td><b>' + esc(f.name) + '</b></td><td class="mini">' + esc(f.url) + '</td><td class="mini">' + esc(f.desc || "") + '</td><td><button class="mini-btn danger" data-del-friend="' + esc(f.url) + '">删除</button></td></tr>').join("") || '<tr><td colspan="4" class="mini">还没有友链。</td></tr>';
+      body.innerHTML = list.map((f) => '<tr><td><b>' + esc(f.name) + '</b></td><td class="mini">' + esc(f.url) + '</td><td class="mini">' + esc(f.desc || "") + '</td><td><button class="mini-btn" data-edit-friend="' + esc(f.url) + '">编辑</button> <button class="mini-btn danger" data-del-friend="' + esc(f.url) + '">删除</button></td></tr>').join("") || '<tr><td colspan="4" class="mini">还没有友链。</td></tr>';
+      $$("[data-edit-friend]").forEach((btn) => btn.addEventListener("click", () => {
+        const item = list.find((f) => f.url === btn.dataset.editFriend);
+        if (item) fillFriendForm(item);
+      }));
       $$("[data-del-friend]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!confirm("从友链里删除 " + btn.dataset.delFriend + " ？")) return;
         try {
           await api("/api/go/admin/friends?url=" + encodeURIComponent(btn.dataset.delFriend), { method: "DELETE" });
           toast("已删除友链");
+          if (editingFriend === btn.dataset.delFriend) fillFriendForm(null);
           await loadFriendsPanel();
         } catch (err) { toast("删除失败：" + err.message); }
       }));
+      const save = $("#friendSave");
+      if (save && !save.dataset.bound) {
+        save.dataset.bound = "1";
+        save.addEventListener("click", async () => {
+          const form = friendFormValues();
+          if (!form.name.trim() || !/^https?:\/\//i.test(form.url.trim())) {
+            toast("名称必填，地址要以 http(s):// 开头");
+            return;
+          }
+          save.disabled = true;
+          try {
+            if (editingFriend) {
+              await api("/api/go/admin/friends?url=" + encodeURIComponent(editingFriend), { method: "PATCH", body: JSON.stringify(form) });
+              toast("已保存修改");
+            } else {
+              await api("/api/go/admin/friends", { method: "POST", body: JSON.stringify(form) });
+              toast("已添加友链");
+            }
+            fillFriendForm(null);
+            await loadFriendsPanel();
+          } catch (err) {
+            toast("保存失败：" + err.message);
+          } finally {
+            save.disabled = false;
+          }
+        });
+        const cancel = $("#friendCancel");
+        if (cancel) cancel.addEventListener("click", () => fillFriendForm(null));
+      }
     } catch (err) {
       body.innerHTML = '<tr><td colspan="4" class="mini">读取失败：' + esc(err.message) + '</td></tr>';
     }
+  }
+
+  let editingPhoto = "";
+
+  function fillPhotoForm(p, cats) {
+    editingPhoto = p ? String(p.id) : "";
+    const sel = $("#photoCategory");
+    if (sel) {
+      sel.innerHTML = (cats || []).map((c) => '<option value="' + esc(c.slug || c.id) + '">' + esc(c.name) + "</option>").join("");
+      if (p && p.category) sel.value = p.category;
+    }
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+    set("photoLabel", p ? p.label : "");
+    set("photoTitle", p ? p.title : "");
+    set("photoDesc", p ? p.desc : "");
+    set("photoDate", p ? p.date : "");
+    set("photoSrc", p ? p.src : "");
+    const save = $("#photoSave");
+    const cancel = $("#photoCancel");
+    if (save) save.textContent = p ? "保存修改" : "添加照片";
+    if (cancel) cancel.hidden = !p;
+    const first = $("#photoTitle");
+    if (p && first) first.focus();
   }
 
   async function loadCollectionsPanel() {
@@ -317,10 +424,14 @@
     try {
       const doc = await api("/api/go/collections");
       const cats = doc.categories || [];
-      const photos = cats.flatMap((c) => (c.photos || []).map((p) => ({ ...p, categoryName: c.name })));
+      const photos = cats.flatMap((c) => (c.photos || []).map((p) => ({ ...p, categoryName: c.name, category: p.category || c.slug || c.id })));
       setText("#adminCollectionHead", "FRAGMENTS / " + photos.length);
-      $("#adminCatRow").innerHTML = cats.map((c) => '<span class="badge">' + esc(c.name) + ' · ' + (c.photos || []).length + '</span>').join(" ");
-      body.innerHTML = photos.map((p) => '<tr><td class="mono">' + esc(p.label || "") + '</td><td><b>' + esc(p.title || "") + '</b><br><span class="mini">' + esc(p.src || "") + '</span></td><td>' + esc(p.categoryName) + '</td><td class="mono">' + esc(p.date || "") + '</td><td><button class="mini-btn danger" data-del-photo="' + esc(p.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">还没有照片。</td></tr>';
+      $("#adminCatRow").innerHTML = cats.map((c) => '<span class="badge">' + esc(c.name) + " · " + (c.photos || []).length + "</span>").join(" ");
+      body.innerHTML = photos.map((p) => '<tr><td class="mono">' + esc(p.label || "") + '</td><td><b>' + esc(p.title || "") + '</b><br><span class="mini">' + esc(p.src || "") + '</span></td><td>' + esc(p.categoryName) + '</td><td class="mono">' + esc(p.date || "") + '</td><td><button class="mini-btn" data-edit-photo="' + esc(p.id) + '">编辑</button> <button class="mini-btn danger" data-del-photo="' + esc(p.id) + '">删除</button></td></tr>').join("") || '<tr><td colspan="5" class="mini">还没有照片。</td></tr>';
+      $$("[data-edit-photo]").forEach((btn) => btn.addEventListener("click", () => {
+        const item = photos.find((p) => String(p.id) === String(btn.dataset.editPhoto));
+        if (item) fillPhotoForm(item, cats);
+      }));
       $$("[data-del-photo]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!confirm("删除这张收藏？")) return;
         try {
@@ -329,6 +440,42 @@
           await loadCollectionsPanel();
         } catch (err) { toast("删除失败：" + err.message); }
       }));
+      const save = $("#photoSave");
+      if (save && !save.dataset.bound) {
+        save.dataset.bound = "1";
+        save.addEventListener("click", async () => {
+          const title = ($("#photoTitle")?.value || "").trim();
+          const src = ($("#photoSrc")?.value || "").trim();
+          const category = ($("#photoCategory")?.value || "").trim();
+          if (!title || !src || !category) { toast("分类、标题、图片地址都要填"); return; }
+          const payload = {
+            category,
+            label: ($("#photoLabel")?.value || "").trim(),
+            title,
+            desc: ($("#photoDesc")?.value || "").trim(),
+            date: ($("#photoDate")?.value || "").trim(),
+            src,
+          };
+          save.disabled = true;
+          try {
+            if (editingPhoto) {
+              await api("/api/go/collections/photos/" + encodeURIComponent(editingPhoto), { method: "PATCH", body: JSON.stringify(payload) });
+              toast("已保存修改");
+            } else {
+              await api("/api/go/collections/photos", { method: "POST", body: JSON.stringify(payload) });
+              toast("已添加照片");
+            }
+            fillPhotoForm(null, cats);
+            await loadCollectionsPanel();
+          } catch (err) {
+            toast("保存失败：" + err.message);
+          } finally {
+            save.disabled = false;
+          }
+        });
+        const cancel = $("#photoCancel");
+        if (cancel) cancel.addEventListener("click", () => fillPhotoForm(null, []));
+      }
     } catch (err) {
       body.innerHTML = '<tr><td colspan="5" class="mini">读取失败：' + esc(err.message) + '</td></tr>';
     }
@@ -372,7 +519,7 @@
     const body = $("#adminUserRows");
     if (!body) return;
     try {
-      const res = await api("/api/go/site/users");
+      const res = await api("/api/go/admin/users");
       const users = res.users || [];
       setText("[data-user-head]", "USERS / " + users.length);
       body.innerHTML = users.map((u) => {
@@ -381,12 +528,43 @@
           ? '<span class="badge ok">已验证</span>'
           : '<span class="badge">未验证</span>';
         const twofa = u.totp_enabled ? "开" : "关";
-        const action = u.verified
-          ? '<span class="mini">—</span>'
-          : '<button class="mini-btn" data-resend="' + esc(u.email) + '">重发验证</button>';
+        const roleBtn = '<button class="mini-btn" data-role-email="' + esc(u.email) + '" data-role-next="' + (u.role === "owner" ? "user" : "owner") + '">' + (u.role === "owner" ? "降为用户" : "设为站长") + "</button>";
+        const resendBtn = u.verified ? "" : ' <button class="mini-btn" data-resend="' + esc(u.email) + '">重发验证</button>';
+        const delBtn = ' <button class="mini-btn danger" data-del-user="' + esc(u.email) + '">删除</button>';
+        const action = roleBtn + resendBtn + delBtn;
         const created = String(u.created_at || "").slice(0, 10);
         return "<tr><td>" + esc(u.email) + "</td><td>" + role + "</td><td>" + verified + "</td><td>" + twofa + "</td><td>" + created + "</td><td>" + action + "</td></tr>";
       }).join("");
+      $$("[data-role-email]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const next = btn.dataset.roleNext;
+          const label = next === "owner" ? "站长" : "注册用户";
+          if (!confirm("把 " + btn.dataset.roleEmail + " 改为「" + label + "」？")) return;
+          btn.disabled = true;
+          try {
+            await api("/api/go/admin/users?email=" + encodeURIComponent(btn.dataset.roleEmail), { method: "PATCH", body: JSON.stringify({ role: next }) });
+            toast("角色已更新");
+            await loadUsersPanel();
+          } catch (err) {
+            toast("修改失败：" + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+      $$("[data-del-user]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("删除用户 " + btn.dataset.delUser + "？其 OAuth 绑定与待验证记录会一并删除。")) return;
+          btn.disabled = true;
+          try {
+            await api("/api/go/admin/users?email=" + encodeURIComponent(btn.dataset.delUser), { method: "DELETE" });
+            toast("已删除用户");
+            await loadUsersPanel();
+          } catch (err) {
+            toast("删除失败：" + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
       $$("[data-resend]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           btn.disabled = true;
@@ -459,6 +637,7 @@
           <td>${statusBadge(m.status)}</td>
           <td style="white-space:nowrap">
             ${m.status === "pending" ? '<button class="mini-btn" data-approve>通过</button>' : '<button class="mini-btn" data-hide>撤下</button>'}
+            <button class="mini-btn" data-reply data-reply-text="${esc(m.reply || "")}">回复</button>
             <button class="mini-btn danger" data-del>删除</button>
           </td>
         </tr>`).join("");
@@ -473,6 +652,11 @@
           if (btn.hasAttribute("data-del")) await api("/api/go/site/messages/" + encodeURIComponent(id), { method: "DELETE" });
           else if (btn.hasAttribute("data-approve")) await api("/api/go/site/messages/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ status: "approved" }) });
           else if (btn.hasAttribute("data-hide")) await api("/api/go/site/messages/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ status: "pending" }) });
+          else if (btn.hasAttribute("data-reply")) {
+            const next = window.prompt("回复内容（留空则清除回复）", btn.dataset.replyText || "");
+            if (next === null) { btn.disabled = false; return; }
+            await api("/api/go/site/messages/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ reply: next.slice(0, 500) }) });
+          }
           toast("已更新");
           await loadAdminMessages();
         } catch (err) {

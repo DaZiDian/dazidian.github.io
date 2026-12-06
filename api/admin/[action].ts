@@ -97,7 +97,38 @@ async function notifyRoute(req: VercelRequest, res: VercelResponse) {
   return json(res, 200, { ok: true, sent });
 }
 
-async function friendsRoute(req: VercelRequest, res: VercelResponse) {  const url = String(req.query.url || "");
+async function friendsRoute(req: VercelRequest, res: VercelResponse) {
+  const url = String(req.query.url || "").trim();
+  const b = req.method === "GET" || req.method === "DELETE" ? {} : await body<Record<string, string>>(req);
+  const name = String(b.name || "").trim();
+  const nextUrl = String(b.url || "").trim();
+  const desc = String(b.desc ?? b.description ?? "").trim();
+  const logo = String(b.logo || "").trim();
+  const since = String(b.since || "").trim();
+
+  if (req.method === "POST") {
+    if (!name || !/^https?:\/\//i.test(nextUrl)) return json(res, 400, { error: "invalid_friend" });
+    const exists = await one<{ id: string }>("select id from friends where lower(url) = lower($1)", [nextUrl]);
+    if (exists) return json(res, 409, { error: "url_exists" });
+    await query(
+      "insert into friends (id, name, url, description, logo, since) values ($1, $2, $3, $4, $5, $6)",
+      [newId(), name.slice(0, 80), nextUrl.slice(0, 300), desc.slice(0, 200), logo.slice(0, 300), since.slice(0, 40)],
+    );
+    return json(res, 201, { ok: true });
+  }
+  if ((req.method === "PATCH" || req.method === "PUT") && url) {
+    if (!name || !/^https?:\/\//i.test(nextUrl)) return json(res, 400, { error: "invalid_friend" });
+    const clash = await one<{ id: string }>(
+      "select id from friends where lower(url) = lower($1) and lower(url) <> lower($2)",
+      [nextUrl, url],
+    );
+    if (clash) return json(res, 409, { error: "url_exists" });
+    const changed = await rows<{ id: string }>(
+      "update friends set name = $1, url = $2, description = $3, logo = $4, since = $5 where lower(url) = lower($6) returning id",
+      [name.slice(0, 80), nextUrl.slice(0, 300), desc.slice(0, 200), logo.slice(0, 300), since.slice(0, 40), url],
+    );
+    return changed.length ? json(res, 200, { ok: true }) : json(res, 404, { error: "not_found" });
+  }
   if (req.method === "DELETE" && url) {
     await query("delete from friends where lower(url) = lower($1)", [url]);
     await query("delete from friend_health where lower(url) = lower($1)", [url]);
@@ -112,11 +143,43 @@ async function friendsRoute(req: VercelRequest, res: VercelResponse) {  const ur
 
 async function usersRoute(req: VercelRequest, res: VercelResponse) {
   const email = String(req.query.email || "").trim().toLowerCase();
+  if ((req.method === "PATCH" || req.method === "PUT") && email) {
+    const b = await body<{ role?: string }>(req);
+    const role = String(b.role || "").toLowerCase();
+    if (role !== "owner" && role !== "user") return json(res, 400, { error: "invalid_role" });
+    if (role === "user") {
+      // 不允许把最后一个站长降级，否则站点会永久失去管理入口。
+      const left = await one<{ n: string }>(
+        "select count(*)::text as n from users where role = 'owner' and lower(email) <> lower($1)",
+        [email],
+      );
+      if (!left || Number(left.n) < 1) return json(res, 409, { error: "last_owner" });
+    }
+    const changed = await rows<{ id: string }>(
+      "update users set role = $1 where lower(email) = lower($2) returning id",
+      [role, email],
+    );
+    return changed.length ? json(res, 200, { ok: true, role }) : json(res, 404, { error: "not_found" });
+  }
   if (req.method === "DELETE" && email) {
+    const self = await one<{ n: string }>(
+      "select count(*)::text as n from users where role = 'owner' and lower(email) <> lower($1)",
+      [email],
+    );
+    const target = await one<{ role: string }>("select role from users where lower(email) = lower($1)", [email]);
+    if (target?.role === "owner" && (!self || Number(self.n) < 1)) return json(res, 409, { error: "last_owner" });
     // oauth_accounts 用 user_email 且有 on delete cascade，先清 email_changes 再删用户即可。
     await query("delete from email_changes where lower(email) = lower($1) or lower(new_email) = lower($1)", [email]);
     const gone = await rows<{ id: string }>("delete from users where lower(email) = lower($1) returning id", [email]);
     return json(res, 200, { ok: true, deleted: gone.length });
+  }
+  if (req.method === "GET") {
+    const users = await rows(
+      `select id, email, name, role, verified, totp_enabled, created_at,
+              (select count(*)::int from oauth_accounts oa where oa.user_email = u.email) as oauth_count
+         from users u order by created_at`,
+    );
+    return json(res, 200, { users });
   }
   return json(res, 405, { error: "method_not_allowed" });
 }

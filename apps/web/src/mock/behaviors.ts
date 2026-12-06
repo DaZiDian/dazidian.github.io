@@ -259,17 +259,26 @@ function wrapSymbols(root) {
   }
   const mmdd = d => (d || "").slice(5).replace("-", ".") || "—";
   const readMin = p => p.read || Math.max(3, Math.round((String(p.excerpt || "").length + 120) / 260));
-  const FRIEND_MEDIA = [
-    ["assets/friends/logo-1.png", "assets/friends/shot-1.png"],
-    ["assets/friends/logo-2.png", "assets/friends/shot-2.png"],
-    [null, null],
-    [null, null],
-    ["assets/friends/logo-5.png", "assets/friends/shot-5.png"],
-    ["assets/friends/logo-6.png", "assets/friends/shot-6.png"],
-    ["assets/friends/logo-7.png", "assets/friends/shot-7.png"],
-    ["assets/friends/logo-8.png", "assets/friends/shot-8.png"]
-  ];
+  /* 友链的本地 LOGO / 截图按「站点 host」绑定，而不是按数组下标：
+     以前用 FRIEND_MEDIA[i]，删掉一条友链后后面所有人的图和链接会整体错位。 */
+  const FRIEND_MEDIA: Record<string, [string | null, string | null]> = {
+    "jhl.idv.hk": ["assets/friends/logo-1.png", "assets/friends/shot-1.png"],
+    "zhongweb.cn": ["assets/friends/logo-2.png", "assets/friends/shot-2.png"],
+    "www.13140120.xyz": ["assets/friends/logo-3.jpg", "assets/friends/shot-3.png"],
+    "cncg.me": [null, "assets/friends/shot-4.png"],
+    "blog.z0z0r4.top": ["assets/friends/logo-5.png", "assets/friends/shot-5.png"],
+    "taoi.me": ["assets/friends/logo-6.png", "assets/friends/shot-6.png"],
+    "smallcoral.github.io": ["assets/friends/logo-7.png", "assets/friends/shot-7.png"],
+    "5ime.cn": ["assets/friends/logo-8.png", "assets/friends/shot-8.png"]
+  };
   const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return String(u || "").replace(/^https?:\/\//, ""); } };
+  const safeImg = src => (typeof src === "string" && /^(https?:\/\/|\/|assets\/)/.test(src) ? src : "");
+  function friendMedia(f: { url?: string; logo?: string }) {
+    const host = hostOf(f.url || "").toLowerCase();
+    const local = FRIEND_MEDIA[host] || (Object.entries(FRIEND_MEDIA).find(([key]) => host.endsWith(key))?.[1] ?? [null, null]);
+    const remote = safeImg(f.logo || "");
+    return [local[0] || remote || null, local[1] || null] as [string | null, string | null];
+  }
 
   const postHref = p => `#/blog/${encodeURIComponent(p.slug)}`;
   const postRow = (p, withExcerpt, withKind) => `
@@ -372,7 +381,7 @@ function wrapSymbols(root) {
   }
 
   function friendCard(f, i) {
-    const [logo, shot] = FRIEND_MEDIA[i] || [null, null];
+    const [logo, shot] = friendMedia(f);
     const initial = esc((f.name || "友")[0]);
     return `<a class="friend-card checking" data-friend-url="${esc(f.url)}" href="${esc(f.url)}" target="_blank" rel="noopener">
         <div class="friend-shot">${shot ? `<img loading="lazy" src="${shot}" alt="${esc(f.name)} 网站预览" onerror="this.remove()">` : `<span class="shot-missing">预览暂缺</span>`}<span class="latency checking" data-latency aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>

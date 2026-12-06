@@ -190,6 +190,17 @@
             <thead><tr><th>编号</th><th>标题</th><th>分类</th><th>日期</th><th>操作</th></tr></thead>
             <tbody id="adminPhotoRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
           </table>
+        
+          <div class="manage-add" id="photoForm" style="margin-top:12px">
+            <select class="mini-input" id="photoCategory"></select>
+            <input class="mini-input" id="photoLabel" placeholder="编号，如 24 / CITY" />
+            <input class="mini-input" id="photoTitle" placeholder="标题（必填）" />
+            <input class="mini-input" id="photoDesc" placeholder="说明" />
+            <input class="mini-input" id="photoDate" placeholder="日期，如 2025.08.15" />
+            <input class="mini-input" id="photoSrc" placeholder="/assets/collections/xxx.jpg（必填）" style="width:280px" />
+            <button class="mini-btn" id="photoSave">添加照片</button>
+            <button class="mini-btn" id="photoCancel" hidden>取消编辑</button>
+          </div>
         </div>
       </section>
 
@@ -200,6 +211,16 @@
             <thead><tr><th>名称</th><th>地址</th><th>签名</th><th>操作</th></tr></thead>
             <tbody id="adminFriendRows"><tr><td colspan="4" class="mini">加载中…</td></tr></tbody>
           </table>
+        
+          <div class="manage-add" id="friendForm" style="margin-top:12px">
+            <input class="mini-input" id="friendName" placeholder="名称（必填）" />
+            <input class="mini-input" id="friendUrl" placeholder="https://example.com（必填）" />
+            <input class="mini-input" id="friendDesc" placeholder="一句话签名" />
+            <input class="mini-input" id="friendLogo" placeholder="LOGO 图片地址（可选）" />
+            <input class="mini-input" id="friendSince" placeholder="建站年份（可选）" />
+            <button class="mini-btn" id="friendSave">添加友链</button>
+            <button class="mini-btn" id="friendCancel" hidden>取消编辑</button>
+          </div>
         </div>
       </section>
 
