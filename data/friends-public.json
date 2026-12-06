@@ -1,0 +1,61 @@
+{
+  "friends": [
+    {
+      "id": "f1",
+      "name": "Jianyue Hugo Liang",
+      "url": "https://jhl.idv.hk",
+      "desc": "Developer, translator and student in Tokyo.",
+      "logo": "https://jhl.idv.hk/apple-touch-icon.png",
+      "since": "2025"
+    },
+    {
+      "id": "f2",
+      "name": "Zhong Website",
+      "url": "https://zhongweb.cn",
+      "desc": "医学生 x 互联网折腾爱好者",
+      "logo": "https://zhongweb.cn/icons/icon-512.png",
+      "since": "2025"
+    },
+    {
+      "id": "f3",
+      "name": "Yanmo的个人博客",
+      "url": "https://www.13140120.xyz/",
+      "desc": "把攻击路径写成可复现的防御笔记。",
+      "logo": "https://www.13140120.xyz/log.jpg",
+      "since": "2025"
+    },
+    {
+      "id": "f5",
+      "name": "z0z0r4's Blog",
+      "url": "https://blog.z0z0r4.top/",
+      "desc": "A Long Long Way",
+      "logo": "https://blog.z0z0r4.top/avatar/avatar.jpg",
+      "since": "2025"
+    },
+    {
+      "id": "f6",
+      "name": "小夏的个人空间",
+      "url": "https://taoi.me",
+      "desc": "一个持续更新的个人站点。",
+      "logo": "https://xxpic.pages.dev/xx.jpg",
+      "since": "2025"
+    },
+    {
+      "id": "f7",
+      "name": "SmallCoral的水族馆",
+      "url": "https://smallcoral.github.io/",
+      "desc": "小珊瑚的个人博客",
+      "logo": "https://smallcoral.github.io/images/resource/user.png",
+      "since": "2025"
+    },
+    {
+      "id": "8d1a144f-00fe-48ef-8cbc-9c58c17507f5",
+      "name": "I Am I",
+      "url": "https://5ime.cn",
+      "desc": "永远相信美好的事情即将发生",
+      "logo": "https://cdn.jsdelivr.net/gh/5ime/img/avatar.jpg",
+      "since": "2025"
+    }
+  ],
+  "recent": []
+}

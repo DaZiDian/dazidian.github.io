@@ -401,6 +401,52 @@ if (fs.existsSync(staticPagesPath)) {
     fs.writeFileSync(path.join(dist, "diary", "index.html"), html);
     extraPages.push({ path: "/diary/", date: "2026-12-06", priority: "0.6" });
   }
+
+  const friendsPath = path.join(root, "data", "friends-public.json");
+  if (fs.existsSync(friendsPath)) {
+    const friends = (JSON.parse(fs.readFileSync(friendsPath, "utf8")).friends || []).filter((f) => f.url);
+    const body = `
+      <h1>友情链接</h1>
+      <div class="meta"><span>${friends.length} 位朋友</span><span>排名不分先后</span><span>持续更新</span></div>
+      <article>
+        <p>旧日朋友岂能相忘，友谊地久天长。想交换友链，可在交互版友链页申请，或直接发邮件。</p>
+        <ul>
+          ${friends
+            .map(
+              (friend) =>
+                `<li><a href="${esc(friend.url)}" rel="noopener">${esc(friend.name)}</a> — ${esc(friend.url)}${friend.desc ? `，${esc(friend.desc)}` : ""}</li>`,
+            )
+            .join("\n          ")}
+        </ul>
+      </article>
+      <a class="back" href="/#/friends">在交互版里查看</a>`;
+    const html = pageShell({
+      title: `友情链接 — ${SITE_NAME}`,
+      description: `DaZiDian 的友链：${friends.map((f) => f.name).join("、")}。`,
+      canonical: abs("/friends/"),
+      ogType: "website",
+      body,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: `友情链接 — ${SITE_NAME}`,
+        url: abs("/friends/"),
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: friends.length,
+          itemListElement: friends.map((friend, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: friend.url,
+            name: friend.name,
+          })),
+        },
+      },
+    });
+    fs.mkdirSync(path.join(dist, "friends"), { recursive: true });
+    fs.writeFileSync(path.join(dist, "friends", "index.html"), html);
+    extraPages.push({ path: "/friends/", date: "2026-12-06", priority: "0.5" });
+  }
 }
 
 const items = posts
