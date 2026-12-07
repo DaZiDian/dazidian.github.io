@@ -256,3 +256,9 @@ h1 { margin: 0; font-size: 38px; line-height: 1.15; letter-spacing: .02em; font-
 .friend-mini form { width: 100%; }
 
 .manage-add textarea.mini-input{width:100%;resize:vertical;font-family:inherit;line-height:1.5}
+
+/* 后台表单里的原生控件跟随主题，避免出现亮白的输入框/下拉框 */
+.admin-form select,
+.admin-form input,
+.admin-form textarea{border:1px solid var(--line);background:var(--bg-2);color:var(--fg);padding:6px 8px;font:inherit}
+.admin-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
