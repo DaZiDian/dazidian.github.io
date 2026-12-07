@@ -25,7 +25,7 @@ export function siteConfig(): SiteConfig {
     role: env("SITE_ROLE", "站长"),
     email: env("SITE_EMAIL", ""),
     url: env("SITE_URL", "https://dz1d.vip").replace(/\/$/, ""),
-    icp: env("SITE_ICP", ""),
+    icp: /X{3,}/i.test(env("SITE_ICP", "")) ? "" : env("SITE_ICP", ""),
     tagline: env("SITE_TAGLINE", ""),
     location: env("SITE_LOCATION", ""),
     coords: env("SITE_COORDS", ""),
