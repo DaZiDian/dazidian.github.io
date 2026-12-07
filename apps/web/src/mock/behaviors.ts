@@ -306,6 +306,46 @@ function wrapSymbols(root) {
     return html;
   }
 
+  /**
+   * 后台新发布的文章存在服务端；启动时合并进 DATA.posts。
+   * 构建时打包的文章仍然保留，接口失败时站点内容不受影响。
+   */
+  let livePostsLoaded = false;
+  async function refreshLivePosts() {
+    if (livePostsLoaded) return;
+    try {
+      const res = await fetch("/api/go/posts", { headers: { accept: "application/json" } });
+      if (!res.ok) return;
+      const payload = await res.json();
+      const list = Array.isArray(payload?.posts) ? payload.posts : [];
+      if (!list.length) return;
+      livePostsLoaded = true;
+      const bySlug = new Map<string, any>(DATA.posts.map(p => [String(p.slug), p]));
+      list.forEach((raw: any) => {
+        const slug = String(raw?.slug || "").trim();
+        if (!slug) return;
+        const base = bySlug.get(slug);
+        const next = {
+          id: base?.id ?? slug,
+          slug,
+          title: String(raw?.title || base?.title || slug),
+          excerpt: String(raw?.excerpt || base?.excerpt || ""),
+          date: String(raw?.date || base?.date || ""),
+          kind: String(raw?.kind || base?.kind || "blog"),
+          tags: Array.isArray(raw?.tags) ? raw.tags : (base?.tags || []),
+          read: Number(raw?.read || base?.read || 1),
+        };
+        if (base) Object.assign(base, next);
+        else DATA.posts.push(next as any);
+      });
+      DATA.posts.sort((a: any, b: any) => String(b.date).localeCompare(String(a.date)));
+      renderPostList("blog");
+      renderPostList("diary");
+    } catch {
+      /* 离线或接口未部署时保持打包内容 */
+    }
+  }
+
   function renderPostList(kind) {
     const all = DATA.posts.filter(p => (kind === "blog" ? p.kind !== "diary" : p.kind === "diary"));
     const st = listState[kind];
@@ -502,6 +542,7 @@ function wrapSymbols(root) {
 
     renderPostList("blog");
     renderPostList("diary");
+    void refreshLivePosts();
 
     renderGuestbook(DATA.messages);
 
@@ -627,7 +668,28 @@ function wrapSymbols(root) {
 
   async function showArticle(slug) {
     const token = ++articleToken;
-    const post = DATA.posts.find(p => p.slug === slug) || DATA.posts.find(p => String(p.id) === slug);
+    let post = DATA.posts.find(p => p.slug === slug) || DATA.posts.find(p => String(p.id) === slug);
+    if (!post) {
+      try {
+        const res = await fetch(`/api/go/posts/${encodeURIComponent(slug)}`, { headers: { accept: "application/json" } });
+        if (res.ok) {
+          const payload = await res.json();
+          const raw = payload?.post;
+          if (raw?.slug) {
+            post = {
+              id: raw.slug,
+              slug: raw.slug,
+              title: String(raw.title || raw.slug),
+              excerpt: String(raw.excerpt || ""),
+              date: String(raw.date || ""),
+              kind: String(raw.kind || "blog"),
+              tags: Array.isArray(raw.tags) ? raw.tags : [],
+              read: Number(raw.read || 1),
+            } as any;
+          }
+        }
+      } catch { /* fall through to the blog list */ }
+    }
     if (!post) { setView("blog"); return; }
     const v = articleView;
     v.querySelector("[data-reader-date]").textContent = post.date;
@@ -654,9 +716,20 @@ function wrapSymbols(root) {
     document.title = `${post.title} — DaZiDian's Blog`;
     setView("article", false);
     try {
-      const mod = await import("./articles");
+      let markdown = "";
+      try {
+        const res = await fetch(`/api/go/posts/${encodeURIComponent(post.slug)}`, { headers: { accept: "application/json" } });
+        if (res.ok) {
+          const payload = await res.json();
+          markdown = String(payload?.post?.content || "");
+        }
+      } catch { /* fall back to the bundled markdown */ }
+      if (!markdown) {
+        const mod = await import("./articles");
+        markdown = mod.ARTICLES[post.slug] || "";
+      }
       if (token !== articleToken) return;
-      body.innerHTML = marked.parse(mod.ARTICLES[post.slug] || "", { async: false });
+      body.innerHTML = marked.parse(markdown, { async: false });
       body.querySelectorAll("pre > code").forEach(code => {
         const raw = (code.textContent || "").replace(/\n$/, "");
         const lines = raw.split("\n");

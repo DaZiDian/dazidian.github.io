@@ -5,26 +5,81 @@
   "installCommand": "pnpm install --frozen-lockfile --allow-build=esbuild",
   "framework": null,
   "rewrites": [
-    { "source": "/api/go/notify/test", "destination": "/api/admin/notify" },
-    { "source": "/api/go/health", "destination": "/api/meta/health" },
-    { "source": "/api/health", "destination": "/api/meta/health" },
-    { "source": "/api/config", "destination": "/api/meta/config" },
-    { "source": "/api/posts", "destination": "/api/meta/posts" },
-    { "source": "/api/go/collections", "destination": "/api/site/collections" },
-    { "source": "/api/go/collections/:path*", "destination": "/api/site/collections/:path*" },
-    { "source": "/api/collections", "destination": "/api/site/collections" },
-    { "source": "/api/collections/:path*", "destination": "/api/site/collections/:path*" },
-    { "source": "/api/go/site/:path*", "destination": "/api/site/:path*" },
-    { "source": "/api/go/:path*", "destination": "/api/:path*" }
+    {
+      "source": "/api/go/notify/test",
+      "destination": "/api/admin/notify"
+    },
+    {
+      "source": "/api/go/health",
+      "destination": "/api/meta/health"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/meta/health"
+    },
+    {
+      "source": "/api/config",
+      "destination": "/api/meta/config"
+    },
+    {
+      "source": "/api/go/collections",
+      "destination": "/api/site/collections"
+    },
+    {
+      "source": "/api/go/collections/:path*",
+      "destination": "/api/site/collections/:path*"
+    },
+    {
+      "source": "/api/collections",
+      "destination": "/api/site/collections"
+    },
+    {
+      "source": "/api/collections/:path*",
+      "destination": "/api/site/collections/:path*"
+    },
+    {
+      "source": "/api/go/site/:path*",
+      "destination": "/api/site/:path*"
+    },
+    {
+      "source": "/api/go/posts",
+      "destination": "/api/meta/posts"
+    },
+    {
+      "source": "/api/posts",
+      "destination": "/api/meta/posts"
+    },
+    {
+      "source": "/api/go/posts/:slug",
+      "destination": "/api/meta/post?slug=:slug"
+    },
+    {
+      "source": "/api/posts/:slug",
+      "destination": "/api/meta/post?slug=:slug"
+    },
+    {
+      "source": "/api/go/:path*",
+      "destination": "/api/:path*"
+    }
   ],
   "headers": [
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/api/(.*)",
-      "headers": [{ "key": "cache-control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

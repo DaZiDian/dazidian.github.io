@@ -27,7 +27,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   role: "站长",
   email: "dazidian@vip.qq.com",
   url: "https://dz1d.vip",
-  icp: "鲁 ICP 备 2026XXXXXX 号",
+  icp: "",
   tagline: "春风若有怜花意，可否许我再少年？",
   location: "QINGDAO, CN",
   coords: "36.06 N / 120.38 E",
@@ -151,6 +151,12 @@ function replaceText(cfg: SiteConfig) {
       const next = guard(v);
       if (next !== v) el.setAttribute(attr, next);
     });
+  });
+
+  // 备案号留空时整行隐藏，拿到真实备案后再配置 SITE_ICP 就会自动出现
+  document.querySelectorAll<HTMLElement>("[data-icp]").forEach(el => {
+    el.hidden = !cfg.icp;
+    if (!cfg.icp) el.textContent = "";
   });
 
   /* 页脚品牌行由 React 每次路由重建（品牌 + 破折号 + 副标题三个节点），

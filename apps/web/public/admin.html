@@ -164,18 +164,29 @@
 
 
       <section class="panel" id="admin-posts" style="margin-top:14px">
-        <div class="panel-head"><h2>文章</h2><span id="adminPostHead">POSTS / —</span></div>
+        <div class="panel-head"><h2>文章</h2><span id="adminPostHead">POSTS / —</span>
+          <button type="button" class="action primary" id="postNewBtn" style="margin-left:auto">＋ 新建文章</button>
+        </div>
         <div class="panel-body" style="padding:4px 14px 10px">
           <table class="table">
             <thead><tr><th>日期</th><th>标题</th><th>标签</th><th>状态</th><th>操作</th></tr></thead>
             <tbody id="adminPostRows"><tr><td colspan="5" class="mini">加载中…</td></tr></tbody>
           </table>
           <form id="postEditForm" class="admin-form" hidden>
-            <div class="field"><label>标题</label><input id="postEditTitle" maxlength="120" /></div>
+            <div class="field"><label>标题（必填）</label><input id="postEditTitle" maxlength="160" /></div>
+            <div class="field"><label>Slug（留空按标题生成）</label><input id="postEditSlug" maxlength="80" placeholder="例如 19-y-o" /></div>
+            <div class="field"><label>日期</label><input id="postEditDate" placeholder="2026-12-07" maxlength="10" /></div>
             <div class="field"><label>摘要</label><textarea id="postEditExcerpt" rows="3" maxlength="300"></textarea></div>
             <div class="field"><label>标签（逗号分隔）</label><input id="postEditTags" maxlength="120" /></div>
+            <div class="field"><label>状态</label>
+              <select id="postEditStatus">
+                <option value="published">已发布</option>
+                <option value="draft">草稿</option>
+              </select>
+            </div>
+            <div class="field"><label>正文（Markdown，必填）</label><textarea id="postEditContent" rows="14" placeholder="## 小标题&#10;&#10;正文…"></textarea></div>
             <div class="form-actions">
-              <button type="submit" class="action primary">保存修改</button>
+              <button type="submit" class="action primary">保存并发布</button>
               <button type="button" class="action" id="postEditCancel">取消</button>
               <span class="mini" id="postEditNote"></span>
             </div>

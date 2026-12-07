@@ -4,6 +4,7 @@ import { rows } from "../_lib/db.js";
 import { siteConfig } from "../_lib/config.js";
 import { verify } from "../_lib/jwt.js";
 import postsIndex from "../_lib/posts-index.json" with { type: "json" };
+import { getPost, listPosts } from "../_lib/posts.js";
 
 /**
  * Small meta endpoints, grouped in one function to stay inside the Hobby
@@ -52,10 +53,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (action === "posts") {
-    // The article bodies live in the client bundle; the console only needs the
-    // index, so this stays a tiny public read.
+    // 在线发布的文章存在 app.posts；数据库不可用时退回构建期索引，保证站点永远有内容。
     if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
+    try {
+      const list = await listPosts();
+      const published = list.filter((post) => post.status === "published");
+      if (published.length) {
+        return json(res, 200, {
+          posts: published.map(({ content, ...rest }) => rest),
+          count: published.length,
+        });
+      }
+    } catch {
+      /* fall through to the bundled index */
+    }
     return json(res, 200, { posts: postsIndex, count: (postsIndex as unknown[]).length });
+  }
+
+  if (action === "post") {
+    if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
+    const slug = String((req.query as Record<string, unknown>).slug || "");
+    if (!slug) return json(res, 400, { error: "slug_required" });
+    try {
+      const post = await getPost(slug);
+      if (post && post.status === "published") return json(res, 200, { post });
+    } catch {
+      /* fall through */
+    }
+    const fallback = (postsIndex as Array<{ slug: string }>).find((p) => p.slug === slug);
+    return fallback ? json(res, 200, { post: fallback }) : json(res, 404, { error: "not_found" });
   }
 
   if (action === "seed") {

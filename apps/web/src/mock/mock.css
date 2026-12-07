@@ -988,7 +988,7 @@ body:not(.side-open) .player-main{display:block;max-height:0;opacity:0;visibilit
 body.side-open .player-main{display:block;max-height:260px;opacity:1;visibility:visible;margin-top:12px;padding-top:12px;animation:playerIn .26s ease}
 
 /* v2.3 desktop 120% readability */
-@media (min-width:1000px) and (min-height:600px){ body{zoom:1.2} }
+@media (min-width:1000px) and (min-height:600px){ body{zoom:1.32} }
 .footer.global-footer .brand-avatar.small{width:36px;height:36px}
 .footer-status,.footer-meta{font-size:8px}
 .footer-brand small{font-size:8px}
@@ -1440,3 +1440,10 @@ body:has(.playlist-pop.open) .chest-fab,body:has(.lyrics-drawer.open) .chest-fab
 .modal-close:focus{outline:none}
 .modal-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sponsor-card .modal-close{background:var(--panel-2)}
+
+/* 商铺页直接展示赞助码（微信赞赏码），与底部弹窗共用同一张图 */
+.shop-sponsor{margin-top:14px;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--bg-2);padding:12px}
+.shop-sponsor .qr-box{width:104px;height:104px;flex:0 0 auto;background:#fff;padding:6px;display:grid;place-items:center}
+.shop-sponsor .qr-box img{width:100%;height:100%;object-fit:contain}
+.shop-sponsor .mini{margin:0;color:var(--dim);line-height:1.7}
+@media(max-width:640px){.shop-sponsor{flex-direction:column;align-items:flex-start}}

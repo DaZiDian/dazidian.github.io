@@ -197,6 +197,20 @@
   }
   let editingSlug = "";
 
+  function fillPostForm(post) {
+    editingSlug = post ? String(post.slug || "") : "";
+    const setVal = (sel, value) => { const el = $(sel); if (el) el.value = value == null ? "" : String(value); };
+    setVal("#postEditTitle", post ? post.title : "");
+    setVal("#postEditSlug", post ? post.slug : "");
+    setVal("#postEditDate", post ? String(post.date || "").slice(0, 10) : new Date().toISOString().slice(0, 10));
+    setVal("#postEditExcerpt", post ? post.excerpt : "");
+    setVal("#postEditTags", post ? (post.tags || []).join(", ") : "");
+    const status = $("#postEditStatus");
+    if (status) status.value = post && post.status === "draft" ? "draft" : "published";
+    setVal("#postEditContent", post ? post.content || "" : "");
+    setText("#postEditNote", post ? "正在编辑：" + post.slug : "新建文章（保存后立即出现在前台）");
+  }
+
   async function loadPostsPanel() {
     const body = $("#adminPostRows");
     if (!body) return;
@@ -206,49 +220,76 @@
     setText("#adminPostHead", "POSTS / " + posts.length);
     body.innerHTML = posts.map((p) => {
       const tags = Array.isArray(p.tags) ? p.tags.join(" / ") : "";
-      return '<tr data-slug="' + esc(p.slug) + '"><td class="mono">' + esc(String(p.date || "").slice(0, 10)) + '</td><td><b>' + esc(p.title) + '</b><br><span class="mini">' + esc(p.slug) + '</span></td><td class="mini">' + esc(tags) + '</td><td>' + (p.status === "draft" ? '<span class="badge warn">草稿</span>' : '<span class="badge ok">已发布</span>') + '</td><td><button class="mini-btn" data-edit-post="' + esc(p.slug) + '">编辑</button> <a class="mini-btn" href="/#/blog/' + encodeURIComponent(p.slug) + '" target="_blank">查看</a></td></tr>';
+      return '<tr data-slug="' + esc(p.slug) + '"><td class="mono">' + esc(String(p.date || "").slice(0, 10)) + '</td><td><b>' + esc(p.title) + '</b><br><span class="mini">' + esc(p.slug) + '</span></td><td class="mini">' + esc(tags) + '</td><td>' + (p.status === "draft" ? '<span class="badge warn">草稿</span>' : '<span class="badge ok">已发布</span>') + '</td><td><button class="mini-btn" data-edit-post="' + esc(p.slug) + '">编辑</button> <button class="mini-btn" data-del-post="' + esc(p.slug) + '">删除</button> <a class="mini-btn" href="/#/blog/' + encodeURIComponent(p.slug) + '" target="_blank">查看</a></td></tr>';
     }).join("");
 
     $$("[data-edit-post]").forEach((btn) => btn.addEventListener("click", async () => {
       const slug = btn.dataset.editPost;
-      const res = await api("/api/go/admin/posts");
-      const post = (res.posts || []).find((x) => x.slug === slug);
-      if (!post) return;
-      editingSlug = slug;
-      $("#postEditTitle").value = post.title || "";
-      $("#postEditExcerpt").value = post.excerpt || "";
-      $("#postEditTags").value = (post.tags || []).join(", ");
-      setText("#postEditNote", "正在编辑：" + slug);
-      $("#postEditForm").hidden = false;
-      $("#postEditForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      try {
+        const res = await api("/api/go/admin/posts/" + encodeURIComponent(slug));
+        fillPostForm(res.post || { slug });
+      } catch (err) {
+        toast("读取失败：" + err.message);
+      }
+      const form = $("#postEditForm");
+      if (form) { form.hidden = false; form.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    }));
+
+    $$("[data-del-post]").forEach((btn) => btn.addEventListener("click", async () => {
+      const slug = btn.dataset.delPost;
+      if (!confirm("确定删除文章「" + slug + "」？此操作不可撤销。")) return;
+      try {
+        await api("/api/go/admin/posts/" + encodeURIComponent(slug), { method: "DELETE" });
+        toast("已删除：" + slug);
+        await loadPostsPanel();
+      } catch (err) {
+        toast("删除失败：" + err.message);
+      }
     }));
   }
 
   function bindPostForm() {
     const form = $("#postEditForm");
     if (!form) return;
+    const newBtn = $("#postNewBtn");
+    if (newBtn) newBtn.addEventListener("click", () => {
+      fillPostForm(null);
+      form.hidden = false;
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!editingSlug) return;
+      const title = $("#postEditTitle").value.trim();
+      const content = $("#postEditContent").value;
+      if (!title) return toast("标题不能为空");
+      if (!content.trim()) return toast("正文不能为空");
       const tags = $("#postEditTags").value.split(",").map((x) => x.trim()).filter(Boolean);
+      const payload = {
+        title,
+        slug: $("#postEditSlug").value.trim(),
+        date: $("#postEditDate").value.trim(),
+        excerpt: $("#postEditExcerpt").value.trim(),
+        tags,
+        status: $("#postEditStatus").value,
+        content,
+      };
       try {
-        await api("/api/go/admin/posts/" + encodeURIComponent(editingSlug), {
-          method: "PATCH",
-          body: JSON.stringify({
-            title: $("#postEditTitle").value.trim(),
-            excerpt: $("#postEditExcerpt").value.trim(),
-            tags,
-          }),
-        });
-        toast("文章已保存：" + editingSlug);
-        $("#postEditForm").hidden = true;
+        if (editingSlug) {
+          await api("/api/go/admin/posts/" + encodeURIComponent(editingSlug), { method: "PATCH", body: JSON.stringify(payload) });
+          toast("文章已保存：" + editingSlug);
+        } else {
+          const created = await api("/api/go/admin/posts", { method: "POST", body: JSON.stringify(payload) });
+          toast("已发布：" + (created && created.post ? created.post.slug : title));
+        }
+        form.hidden = true;
         editingSlug = "";
         await loadPostsPanel();
       } catch (err) {
         toast("保存失败：" + err.message);
       }
     });
-    $("#postEditCancel").addEventListener("click", () => { $("#postEditForm").hidden = true; editingSlug = ""; });
+    const cancel = $("#postEditCancel");
+    if (cancel) cancel.addEventListener("click", () => { $("#postEditForm").hidden = true; editingSlug = ""; });
   }
 
   let editingSong = "";

@@ -3740,6 +3740,14 @@ export function MockMarkup() {
 {"自定义"}
 </span>
 </div>
+<div className="shop-sponsor">
+<div className="qr-box">
+<img src="/assets/sponsor/qr.png" alt="微信赞赏码" loading="lazy" decoding="async" />
+</div>
+<p className="mini">
+{"扫码就是赞助，金额随意；完全自愿，不影响任何功能。"}
+</p>
+</div>
 </section>
 {" "}
 <section className="panel">
@@ -3843,7 +3851,7 @@ export function MockMarkup() {
 </div>
 {" "}
 <div className="footer-meta">
-<span>
+<span data-icp>
 {"鲁 ICP 备 2026XXXXXX 号"}
 </span>
 <span>

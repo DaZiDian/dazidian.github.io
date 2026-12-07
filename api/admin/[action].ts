@@ -5,7 +5,7 @@ import { newId } from "../_lib/users.js";
 import { one, query, rows } from "../_lib/db.js";
 import { mailConfigured, sendMail } from "../_lib/mail.js";
 import { siteConfig } from "../_lib/config.js";
-import posts from "../_lib/posts-index.json" with { type: "json" };
+import { deletePost, getPost, listPosts, savePost, updatePost } from "../_lib/posts.js";
 
 type Claims = { sub: string; role: string; scope?: string };
 
@@ -42,14 +42,56 @@ function owner(req: VercelRequest): Claims | null {
 }
 
 function postsRoute(req: VercelRequest, res: VercelResponse) {
+  return handlePosts(req, res);
+}
+
+async function handlePosts(req: VercelRequest, res: VercelResponse) {
   const slug = String(req.query.b || "");
-  if (req.method === "GET" && !slug) return json(res, 200, { posts });
-  if (req.method === "GET" && slug) {
-    const found = (posts as Array<{ slug: string }>).find((p) => p.slug === slug);
-    return found ? json(res, 200, { post: found }) : json(res, 404, { error: "not_found" });
+  try {
+    if (req.method === "GET" && !slug) {
+      const list = await listPosts();
+      return json(res, 200, {
+        posts: list.map(({ content, ...rest }) => rest),
+      });
+    }
+    if (req.method === "GET" && slug) {
+      const found = await getPost(slug);
+      return found ? json(res, 200, { post: found }) : json(res, 404, { error: "not_found" });
+    }
+    if (req.method === "POST") {
+      const b = await body<Record<string, unknown>>(req);
+      if (!String(b.title || "").trim()) return json(res, 400, { error: "title_required" });
+      const post = await savePost({
+        slug: b.slug ? String(b.slug) : undefined,
+        title: String(b.title),
+        date: b.date ? String(b.date) : undefined,
+        tags: (b.tags as string[]) || [],
+        status: b.status ? String(b.status) : "published",
+        kind: b.kind ? String(b.kind) : "blog",
+        excerpt: b.excerpt ? String(b.excerpt) : "",
+        content: b.content ? String(b.content) : "",
+      });
+      return json(res, 200, { post });
+    }
+    if (req.method === "PATCH" || req.method === "PUT") {
+      if (!slug) return json(res, 400, { error: "slug_required" });
+      const b = await body<Record<string, unknown>>(req);
+      const patch: Record<string, unknown> = {};
+      for (const key of ["title", "date", "status", "kind", "excerpt", "content"]) {
+        if (b[key] !== undefined) patch[key] = String(b[key]);
+      }
+      if (b.tags !== undefined) patch.tags = b.tags as string[];
+      const post = await updatePost(slug, patch as never);
+      return post ? json(res, 200, { post }) : json(res, 404, { error: "not_found" });
+    }
+    if (req.method === "DELETE" && slug) {
+      const ok = await deletePost(slug);
+      return ok ? json(res, 200, { ok: true }) : json(res, 404, { error: "not_found" });
+    }
+    return json(res, 405, { error: "method_not_allowed" });
+  } catch (err) {
+    return json(res, 500, { error: "posts_failed", message: String((err as Error).message) });
   }
-  // 正文目前随前端构建打包，服务端不存文章表：写操作明确返回只读，避免控制台误以为成功。
-  return json(res, 501, { error: "read_only", message: "文章正文目前随站点构建发布，服务端暂不支持在线编辑。" });
 }
 
 async function musicRoute(req: VercelRequest, res: VercelResponse) {
