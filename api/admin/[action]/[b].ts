@@ -1,16 +1,20 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { bearer, json, preflight } from "../../_lib/http.js";
+import { bearer, json, preflight, body } from "../../_lib/http.js";
 import { verify } from "../../_lib/jwt.js";
 import { rows, query } from "../../_lib/db.js";
 import { siteConfig } from "../../_lib/config.js";
+import { deletePost, getPost, updatePost } from "../../_lib/posts.js";
 
 type Claims = { sub: string; role: string; scope?: string };
 
 /**
- * 控制台的二级老路径：
- *   GET    /api/admin/posts/:slug     单篇索引（正文仍在前端包内）
- *   DELETE /api/admin/music/:id       删曲
- *   PATCH  /api/admin/posts/:slug     返回只读错误
+ * 控制台的二级路径：
+ *   GET/PATCH/DELETE /api/admin/posts/:slug   在线文章（数据库）
+ *   DELETE /api/admin/music/:id               删曲
+ *   PATCH  /api/admin/music/:id               改曲
+ *   DELETE /api/admin/friends/:url            删友链
+ *
+ * 文章已改为数据库驱动（api/_lib/posts.ts），与 /api/admin/posts 共用逻辑。
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (preflight(req, res)) return;
@@ -20,6 +24,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const action = String(req.query.action || "").toLowerCase();
   const id = String(req.query.b || "");
   try {
+    if (action === "posts") {
+      if (!id) return json(res, 400, { error: "missing_slug" });
+      if (req.method === "GET") {
+        const post = await getPost(id);
+        if (!post) return json(res, 404, { error: "not_found" });
+        return json(res, 200, { post });
+      }
+      if (req.method === "PATCH" || req.method === "PUT") {
+        const patch = await body<Record<string, unknown>>(req);
+        const post = await updatePost(id, {
+          title: typeof patch.title === "string" ? patch.title : undefined,
+          slug: typeof patch.slug === "string" ? patch.slug : undefined,
+          date: typeof patch.date === "string" ? patch.date : undefined,
+          excerpt: typeof patch.excerpt === "string" ? patch.excerpt : undefined,
+          tags: Array.isArray(patch.tags) ? patch.tags.map(String) : undefined,
+          status: patch.status === "draft" || patch.status === "published" ? patch.status : undefined,
+          kind: typeof patch.kind === "string" ? patch.kind : undefined,
+          content: typeof patch.content === "string" ? patch.content : undefined,
+        });
+        if (!post) return json(res, 404, { error: "not_found" });
+        return json(res, 200, { post });
+      }
+      if (req.method === "DELETE") {
+        const removed = await deletePost(id);
+        if (!removed) return json(res, 404, { error: "not_found" });
+        return json(res, 200, { ok: true, slug: removed });
+      }
+      return json(res, 405, { error: "method_not_allowed" });
+    }
     if (action === "music" && req.method === "DELETE" && id) {
       await query("delete from songs where id = $1", [id]);
       return json(res, 200, { ok: true });
@@ -41,9 +74,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       if (!changed.length) return json(res, 404, { error: "not_found" });
       return json(res, 200, { ok: true });
-    }
-    if (action === "posts") {
-      return json(res, 501, { error: "read_only", message: "文章正文随站点构建发布，暂不支持在线编辑。" });
     }
     if (action === "friends" && req.method === "DELETE" && id) {
       await query("delete from friends where lower(url) = lower($1)", [id]);
