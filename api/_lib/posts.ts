@@ -163,8 +163,8 @@ export async function updatePost(slug: string, patch: Partial<PostRecord>): Prom
   return row ? shape(row as Record<string, unknown>) : null;
 }
 
-export async function deletePost(slug: string): Promise<boolean> {
+export async function deletePost(slug: string): Promise<string | null> {
   await ensurePosts();
   const removed = await rows<{ slug: string }>("delete from posts where slug = $1 returning slug", [slug]);
-  return removed.length > 0;
+  return removed.length ? removed[0].slug : null;
 }
