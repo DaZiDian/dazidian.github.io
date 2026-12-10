@@ -650,23 +650,23 @@ function wrapSymbols(root) {
 
   function paintCodeLine(line, lang) {
     const kws = CODE_KW[lang] || CODE_KW.auto;
-    if (!kws) return esc(line) || " ";
+    if (!kws) return escRaw(line) || " ";
     const parts = [];
     const re = /("(""|[^"])*"|'([^'])*'|#[^\n]*|\/\/[^\n]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][\w-]*\b)/g;
     let last = 0;
     let m;
     while ((m = re.exec(line))) {
-      if (m.index > last) parts.push(esc(line.slice(last, m.index)));
+      if (m.index > last) parts.push(escRaw(line.slice(last, m.index)));
       const tk = m[0];
       let cls = "";
       if (/^["']/.test(tk)) cls = "tok-str";
       else if (/^(#|\/\/)/.test(tk)) cls = "tok-com";
       else if (/^\d/.test(tk)) cls = "tok-num";
       else if (kws.indexOf(tk) >= 0 || kws.some(k => k.endsWith("-") && tk.indexOf(k) === 0)) cls = "tok-kw";
-      parts.push(cls ? `<span class="${cls}">${esc(tk)}</span>` : esc(tk));
+      parts.push(cls ? `<span class="${cls}">${escRaw(tk)}</span>` : escRaw(tk));
       last = m.index + tk.length;
     }
-    if (last < line.length) parts.push(esc(line.slice(last)));
+    if (last < line.length) parts.push(escRaw(line.slice(last)));
     return parts.join("") || " ";
   }
 
