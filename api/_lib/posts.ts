@@ -137,12 +137,21 @@ export async function updatePost(slug: string, patch: Partial<PostRecord>): Prom
   await ensurePosts();
   const current = await getPost(slug);
   if (!current) return null;
+  /* 只覆盖「明确传了值」的字段：patch 里缺省/undefined 的键（例如后台编辑
+     时没有传 kind）必须保留旧值，否则会写成 null 触发 not-null 约束。 */
+  const pick = <K extends keyof PostRecord>(key: K): PostRecord[K] =>
+    patch[key] === undefined || patch[key] === null ? current[key] : (patch[key] as PostRecord[K]);
   const merged = {
     ...current,
-    ...patch,
-    slug,
+    title: String(pick("title") || current.title),
+    date: String(pick("date") || current.date),
     updated: new Date().toISOString().slice(0, 10),
     tags: patch.tags !== undefined ? toTags(patch.tags) : current.tags,
+    status: String(pick("status") || "published"),
+    kind: String(pick("kind") || "blog"),
+    excerpt: String(pick("excerpt") ?? ""),
+    content: String(pick("content") ?? current.content),
+    read: Number(pick("read") || 0) || countWords(String(pick("content") ?? current.content)),
   };
   const row = await one<Record<string, unknown>>(
     `update posts set title=$2, date=$3, updated=$4, tags=$5::jsonb, status=$6, kind=$7,
@@ -157,7 +166,7 @@ export async function updatePost(slug: string, patch: Partial<PostRecord>): Prom
       merged.kind,
       String(merged.excerpt || "").slice(0, 400),
       merged.content,
-      merged.read || countWords(merged.content),
+      merged.read,
     ],
   );
   return row ? shape(row as Record<string, unknown>) : null;

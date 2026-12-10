@@ -119,6 +119,7 @@
 
     await Promise.all([loadAdminMessages(), loadAdminApplications(), loadUsersPanel(), loadMetaPanel(), loadPostsPanel(), loadCollectionsPanel(), loadFriendsPanel(), loadMusicPanel(), loadSettingsPanel()]);
     bindPostForm();
+  bindMarkdownEditor();
     bindMusicForm();
 
     $$("[data-action='refresh']").forEach((btn) => btn.addEventListener("click", () => location.reload()));
@@ -195,6 +196,102 @@
       if (foots[1]) foots[1].innerHTML = `<span>BUILD</span><span>VITE + REACT / V2.0.0</span>`;
     }
   }
+  /* ---------- Markdown 编辑器：实时预览 + 工具栏 ---------- */
+  let previewTimer = 0;
+
+  function sanitizePreview(html) {
+    const doc = new DOMParser().parseFromString('<div id="md-root">' + html + "</div>", "text/html");
+    const root = doc.getElementById("md-root");
+    if (!root) return "";
+    root.querySelectorAll("script,iframe,object,embed,link,meta,style").forEach((n) => n.remove());
+    root.querySelectorAll("*").forEach((el) => {
+      [...el.attributes].forEach((attr) => {
+        const name = attr.name.toLowerCase();
+        const value = String(attr.value || "");
+        if (name.startsWith("on")) el.removeAttribute(attr.name);
+        else if ((name === "href" || name === "src") && /^\s*(javascript|data:text\/html)/i.test(value)) el.removeAttribute(attr.name);
+      });
+      if (el.tagName === "A") { el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener noreferrer"); }
+    });
+    return root.innerHTML;
+  }
+
+  function renderMarkdownPreview() {
+    const ta = $("#postEditContent");
+    const box = $("#postEditPreview");
+    if (!ta || !box) return;
+    const md = ta.value || "";
+    if (!md.trim()) { box.innerHTML = '<p class="md-empty">预览会显示在这里。</p>'; return; }
+    const marked = window.marked;
+    if (!marked || typeof marked.parse !== "function") { box.textContent = md; return; }
+    try {
+      const html = marked.parse(md, { gfm: true, breaks: true });
+      box.innerHTML = sanitizePreview(typeof html === "string" ? html : String(html));
+    } catch (err) {
+      box.innerHTML = '<p class="md-empty">渲染失败：' + esc(err.message) + "</p>";
+    }
+  }
+
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderMarkdownPreview, 120);
+  }
+
+  function applyMarkdownTool(kind) {
+    const ta = $("#postEditContent");
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const value = ta.value;
+    const selected = value.slice(start, end);
+    const wrap = (left, right, placeholder) => {
+      const text = selected || placeholder;
+      ta.value = value.slice(0, start) + left + text + right + value.slice(end);
+      ta.selectionStart = start + left.length;
+      ta.selectionEnd = start + left.length + text.length;
+    };
+    const prefixLines = (prefix) => {
+      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      const block = value.slice(lineStart, end) || "";
+      const lines = (block || "").split("\n");
+      const next = lines.map((line) => prefix + line).join("\n");
+      ta.value = value.slice(0, lineStart) + next + value.slice(end);
+      ta.selectionStart = lineStart;
+      ta.selectionEnd = lineStart + next.length;
+    };
+    if (kind === "bold") wrap("**", "**", "粗体");
+    else if (kind === "italic") wrap("*", "*", "斜体");
+    else if (kind === "code") wrap("`", "`", "code");
+    else if (kind === "link") wrap("[", "](https://)", "链接文字");
+    else if (kind === "quote") prefixLines("> ");
+    else if (kind === "ul") prefixLines("- ");
+    else if (kind === "ol") prefixLines("1. ");
+    else if (kind === "h2") {
+      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      ta.value = value.slice(0, lineStart) + "## " + value.slice(lineStart);
+      ta.selectionStart = ta.selectionEnd = start + 3;
+    } else if (kind === "hr") {
+      ta.value = value.slice(0, start) + "\n\n---\n\n" + value.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + 6;
+    }
+    ta.focus();
+    renderMarkdownPreview();
+  }
+
+  function bindMarkdownEditor() {
+    const ta = $("#postEditContent");
+    if (!ta) return;
+    ta.addEventListener("input", schedulePreview);
+    const tools = $("#postEditTools");
+    if (tools) tools.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-md]");
+      if (!btn) return;
+      event.preventDefault();
+      applyMarkdownTool(btn.dataset.md);
+    });
+    renderMarkdownPreview();
+  }
+
   let editingSlug = "";
 
   function fillPostForm(post) {
@@ -208,6 +305,7 @@
     const status = $("#postEditStatus");
     if (status) status.value = post && post.status === "draft" ? "draft" : "published";
     setVal("#postEditContent", post ? post.content || "" : "");
+    schedulePreview();
     setText("#postEditNote", post ? "正在编辑：" + post.slug : "新建文章（保存后立即出现在前台）");
   }
 

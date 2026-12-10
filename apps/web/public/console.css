@@ -262,3 +262,32 @@ h1 { margin: 0; font-size: 38px; line-height: 1.15; letter-spacing: .02em; font-
 .admin-form input,
 .admin-form textarea{border:1px solid var(--line);background:var(--bg-2);color:var(--fg);padding:6px 8px;font:inherit}
 .admin-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+
+/* Markdown 编辑器：左侧源码、右侧实时预览，排版与前台文章正文一致 */
+.md-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+.md-toolbar button{min-width:34px;height:26px;padding:0 8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:var(--mono);font-size:10px;cursor:pointer}
+.md-toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.md-hint{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--muted-2)}
+.md-split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:#0a100b}
+.md-split textarea{border:0;border-right:1px solid var(--line);min-height:360px;resize:vertical;padding:12px;background:transparent;color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.75;outline:none}
+.md-preview{padding:12px 16px;max-height:560px;overflow:auto;font-family:"Minecraft AE","Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;line-height:1.8;color:var(--text)}
+.md-preview > :first-child{margin-top:0}
+.md-preview p{margin:.55em 0}
+.md-preview h1,.md-preview h2,.md-preview h3,.md-preview h4{margin:1em 0 .5em;line-height:1.35;letter-spacing:.02em}
+.md-preview h1{font-size:20px}
+.md-preview h2{font-size:17px}
+.md-preview h3{font-size:15px}
+.md-preview ul,.md-preview ol{margin:.5em 0;padding-left:22px}
+.md-preview li{margin:.2em 0}
+.md-preview blockquote{margin:.7em 0;padding:6px 12px;border-left:3px solid var(--accent-2);background:rgba(155,234,98,.06);color:var(--muted)}
+.md-preview code{font-family:var(--mono);font-size:12px;background:rgba(155,234,98,.1);border:1px solid var(--line);padding:1px 5px}
+.md-preview pre{margin:.7em 0;padding:10px 12px;background:#050805;border:1px solid var(--line);overflow:auto}
+.md-preview pre code{border:0;background:none;padding:0;font-size:12px;line-height:1.7}
+.md-preview hr{border:0;border-top:1px dashed var(--line-2);margin:1em 0}
+.md-preview a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.md-preview img{max-width:100%;height:auto}
+.md-preview table{width:100%;border-collapse:collapse;margin:.7em 0;font-size:12px}
+.md-preview th,.md-preview td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.md-preview th{background:var(--panel-2)}
+.md-empty{color:var(--muted-2);font-family:var(--mono);font-size:10px}
+@media(max-width:900px){.md-split{grid-template-columns:1fr}.md-split textarea{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}

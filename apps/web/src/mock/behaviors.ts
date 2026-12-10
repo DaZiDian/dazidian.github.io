@@ -5,6 +5,10 @@
 // @ts-nocheck
 import { DATA as MOCK_DATA } from "./data";
 import { marked } from "marked";
+
+/* 与 v1.4.0 的编辑器保持一致：GFM + 单换行即 <br>，
+   否则正文里逐行写的短句会被合并成一整段。 */
+marked.setOptions({ gfm: true, breaks: true });
 import { initGallery } from "./gallery";
 import { AuthError, authMode, apiForgot, apiMe, apiRegister, apiResendVerify, apiSignIn, apiTwoFAStatus, apiTwoFASetup, apiTwoFAEnable, apiTwoFADisable, apiTwoFAVerify, demoSignIn, readAuth, writeAuth } from "./authClient";
 import { fetchFriends, fetchFriendsHealth, fetchMessages, fetchLikeState, toggleLike, submitFriendApplication, claimFriend, postMessage, type SiteMessage, type FriendHealthReport } from "./site";

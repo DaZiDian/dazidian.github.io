@@ -48,7 +48,7 @@ try {
   const require = createRequire(path.join(root, "apps", "web", "package.json"));
   const markedEntry = require.resolve("marked");
   const { marked } = await import(pathToFileURL(markedEntry).href);
-  renderMarkdown = (md) => marked.parse(String(md || ""), { gfm: true, breaks: false });
+  renderMarkdown = (md) => marked.parse(String(md || ""), { gfm: true, breaks: true });
 } catch (error) {
   console.warn(`prerender: marked unavailable (${error.message}), falling back to <pre>`);
   renderMarkdown = (md) => `<pre>${esc(md)}</pre>`;
