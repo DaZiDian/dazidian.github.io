@@ -335,12 +335,25 @@
 
     $$("[data-del-post]").forEach((btn) => btn.addEventListener("click", async () => {
       const slug = btn.dataset.delPost;
-      if (!confirm("确定删除文章「" + slug + "」？此操作不可撤销。")) return;
+      /* 双击确认：第一次点变成「确认删除」，3 秒内再点才真正删，避免误触，
+         也避免依赖浏览器原生 confirm 弹窗。 */
+      if (btn.dataset.armed !== "1") {
+        btn.dataset.armed = "1";
+        btn.textContent = "确认删除";
+        setTimeout(() => {
+          if (!btn.isConnected) return;
+          btn.dataset.armed = "";
+          btn.textContent = "删除";
+        }, 3000);
+        return;
+      }
+      btn.disabled = true;
       try {
         await api("/api/go/admin/posts/" + encodeURIComponent(slug), { method: "DELETE" });
         toast("已删除：" + slug);
         await loadPostsPanel();
       } catch (err) {
+        btn.disabled = false;
         toast("删除失败：" + err.message);
       }
     }));
