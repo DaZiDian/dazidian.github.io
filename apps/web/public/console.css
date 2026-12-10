@@ -291,3 +291,8 @@ h1 { margin: 0; font-size: 38px; line-height: 1.15; letter-spacing: .02em; font-
 .md-preview th{background:var(--panel-2)}
 .md-empty{color:var(--muted-2);font-family:var(--mono);font-size:10px}
 @media(max-width:900px){.md-split{grid-template-columns:1fr}.md-split textarea{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}
+
+.md-preview pre,.md-preview pre code{white-space:pre;word-break:normal;tab-size:4}
+.md-preview table{border-collapse:collapse;margin:.7em 0;font-size:12px}
+.md-preview th,.md-preview td{border:1px solid var(--line);padding:4px 8px}
+
