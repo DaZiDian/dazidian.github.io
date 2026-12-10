@@ -12,6 +12,17 @@
 | 文章索引 | `/posts/` | `CollectionPage`，列出全部文章 |
 | 关于页 | `/about/` | `AboutPage`，把 DaZiDian / 大大大字典 / DZID 写进正文与 JSON-LD，是「实体合并」的锚点 |
 | 收藏集 | `/collections/` | `ImageGallery`，23 张照片按 4 个分类列出，带标题/日期/说明 |
+
+## 字体与特殊符号
+
+`Minecraft AE` 是像素字体，内部带 `.notdef` 占位字形，导致 `© ® ™ × ¥ · ° … —` 这类符号不会回退到中文字体，而是直接画方框。两个 `@font-face`（`apps/web/public/console.css` 与 `apps/web/src/mock/mock.css`）都加了 `unicode-range`，把像素字体限制在 ASCII + 拉丁字母，其它字符交给 `Microsoft YaHei / PingFang SC` 回退：
+
+```css
+unicode-range: U+0020-007E, U+00A0-00A4, U+00A6-00A8, U+00AA-00AD,
+               U+00AF, U+00B1-00B6, U+00B8-00D6, U+00D8-00FF, U+0100-024F;
+```
+
+以后新增动态 DOM（后台预览、分类标签等）不需要再手动包 `.sym`。
 | 作品页 | `/works/` | `CollectionPage` + `ItemList(SoftwareSourceCode)`，6 个开源项目与仓库链接 |
 | 日志页 | `/diary/` | `CollectionPage` + `ItemList`，7 条随笔/诗/项目，指向各自的静态文章页 |
 | 友链页 | `/friends/` | `CollectionPage` + `ItemList`，7 位朋友的名称、地址与签名（对外链接也是给对方的信号） |
