@@ -56,6 +56,13 @@ unicode-range: U+0020-007E, U+00A0-00A4, U+00A6-00A8, U+00AA-00AD,
 
 ## 三、让「DaZiDian」和「大大大字典」等价
 
+实体一致性的完整执行清单（平台、简介模板、季度检查、百度 API 推送）见 [`entity-playbook.md`](./entity-playbook.md)。
+
+站内已完成：
+- `index.html` 与 `/about/` 共用同一个 `Person @id https://dz1d.vip/#person`，`sameAs` 9 条社交链接
+- 17 篇文章的 `BlogPosting.author.@id` 全部指向该 Person
+- `alternateName` 覆盖 大大大字典 / DZID / Z1D1an / dazidian
+
 搜索引擎靠**共现**和**实体链接**判断两个名字是不是同一个人，不是靠关键词堆砌。要做的是让两个名字在同一批可信页面上反复一起出现：
 
 1. **站内固定搭配**：首页 hero、关于页第一段、页脚、每篇文章作者行，统一写「DaZiDian（大大大字典）」。别只在 meta 里写。

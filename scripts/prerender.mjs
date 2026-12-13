@@ -14,6 +14,51 @@ const SITE_NAME = "DaZiDian's Blog";
 const SITE_TAGLINE = "春風若有憐花意，可否許我再少年？";
 const SITE_DESC = "DaZiDian（大大大字典）的个人技术博客：网络安全、系统与运维笔记，以及作品集、收藏集、留言板与友链。";
 
+// ---- entity identity -------------------------------------------------------
+// One Person node, referenced by @id from every page, so search engines merge
+// "DaZiDian" / "大大大字典" / "DZID" into a single entity instead of treating
+// them as three unrelated strings. Social links come from SOCIAL_* env vars with
+// a hardcoded fallback, so a fork of this template still emits valid sameAs.
+const PERSON_ID = `${siteUrl}/#person`;
+const PERSON_NAME = "DaZiDian";
+const PERSON_ALIASES = ["大大大字典", "DZID", "Z1D1an", "dazidian"];
+const SOCIAL_FALLBACK = [
+  "https://github.com/DaZiDian",
+  "https://space.bilibili.com/386254163",
+  "https://x.com/dazidian",
+  "https://t.me/dazidian",
+  "https://steamcommunity.com/id/dazidian",
+  "https://www.youtube.com/@dazidian",
+  "https://www.twitch.tv/dazidian",
+  "https://discord.gg/dazidian",
+  "https://wpa.qq.com/msgrd?v=3&uin=2489043224&site=qq&menu=yes",
+];
+const SOCIAL_ENV = [
+  process.env.SOCIAL_GITHUB,
+  process.env.SOCIAL_BILIBILI,
+  process.env.SOCIAL_X,
+  process.env.SOCIAL_TELEGRAM,
+  process.env.SOCIAL_STEAM,
+  process.env.SOCIAL_YOUTUBE,
+  process.env.SOCIAL_TWITCH,
+  process.env.SOCIAL_DISCORD,
+  process.env.SOCIAL_QQ,
+].filter(Boolean);
+const PERSON_SAME_AS = [...new Set([...SOCIAL_FALLBACK, ...SOCIAL_ENV])];
+const PERSON = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: PERSON_NAME,
+  alternateName: PERSON_ALIASES,
+  url: `${siteUrl}/`,
+  image: `${siteUrl}/img/LOGO.jpg`,
+  jobTitle: "网络安全 / Minecraft 服务端 / 全栈",
+  description:
+    "SDCIT 网络安全技术专业，做渗透测试、防火墙、数据恢复与服务器运维；Minecraft 服务端开发者，熟悉 Folia / Velocity，DarkStation 联合创始人兼 CEO。",
+  address: { "@type": "PostalAddress", addressLocality: "青岛", addressRegion: "山东", addressCountry: "CN" },
+  sameAs: PERSON_SAME_AS,
+};
+
 // Content lives in data/posts.json (synced from the API); fall back to the prototype.
 const syncedPath = path.join(root, "data", "posts.json");
 let data;
@@ -133,7 +178,7 @@ posts.forEach((post, index) => {
     inLanguage: "zh-CN",
     keywords: (post.tags || []).join(","),
     articleSection: post.tags?.[0] || "Notes",
-    author: { "@type": "Person", name: "DaZiDian", alternateName: ["大大大字典"], url: `${siteUrl}/` },
+    author: { "@id": PERSON_ID, "@type": "Person", name: PERSON_NAME, alternateName: PERSON_ALIASES, url: `${siteUrl}/` },
     publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${siteUrl}/img/LOGO.jpg` } },
     image: `${siteUrl}/img/LOGO.jpg`,
   };
@@ -210,22 +255,7 @@ const aboutHtml = pageShell({
     "@type": "AboutPage",
     name: "关于 DaZiDian（大大大字典）",
     url: abs("/about/"),
-    mainEntity: {
-      "@type": "Person",
-      name: "DaZiDian",
-      alternateName: ["大大大字典", "DZID"],
-      jobTitle: "网络安全 / Minecraft 服务端 / 全栈",
-      description: "SDCIT 网络安全技术专业，做渗透测试、防火墙、数据恢复与服务器运维；Minecraft 服务端开发者，熟悉 Folia / Velocity。",
-      url: abs("/"),
-      image: `${siteUrl}/img/LOGO.jpg`,
-      address: { "@type": "PostalAddress", addressLocality: "青岛", addressRegion: "山东", addressCountry: "CN" },
-      sameAs: [
-        "https://github.com/DaZiDian",
-        "https://space.bilibili.com/386254163",
-        "https://t.me/dazidian",
-        "https://x.com/dazidian",
-      ],
-    },
+    mainEntity: PERSON,
   },
   body: `
       <h1>关于 DaZiDian（大大大字典）</h1>
@@ -237,11 +267,17 @@ const aboutHtml = pageShell({
         <h2>这个站点</h2>
         <p>这里是「生存日志」：技术笔记、CTF WriteUp、作品与收藏集。站点自 2007 年的 DarkStation 时代一路迭代到今天的 v2.0.0，前端用 React + Vite 复刻早期原型，接口跑在 Vercel Functions 与 Prisma Postgres 上。</p>
         <h2>找我</h2>
+        <p>下面这些账号都是同一个人：<strong>DaZiDian</strong>、<strong>大大大字典</strong>、<strong>DZID</strong>，头像与简介一致，可以互相印证。</p>
         <ul>
           <li>GitHub：<a href="https://github.com/DaZiDian" rel="me">github.com/DaZiDian</a></li>
           <li>Bilibili：<a href="https://space.bilibili.com/386254163" rel="me">space.bilibili.com/386254163</a></li>
           <li>Telegram：<a href="https://t.me/dazidian" rel="me">t.me/dazidian</a></li>
           <li>X：<a href="https://x.com/dazidian" rel="me">x.com/dazidian</a></li>
+          <li>Steam：<a href="https://steamcommunity.com/id/dazidian" rel="me">steamcommunity.com/id/dazidian</a></li>
+          <li>YouTube：<a href="https://www.youtube.com/@dazidian" rel="me">youtube.com/@dazidian</a></li>
+          <li>Twitch：<a href="https://www.twitch.tv/dazidian" rel="me">twitch.tv/dazidian</a></li>
+          <li>Discord：<a href="https://discord.gg/dazidian" rel="me">discord.gg/dazidian</a></li>
+          <li>QQ：<a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2489043224&amp;site=qq&amp;menu=yes" rel="me">2489043224</a></li>
           <li>邮箱：<a href="mailto:dazidian@vip.qq.com">dazidian@vip.qq.com</a></li>
         </ul>
       </article>
