@@ -1077,7 +1077,7 @@ export function MockMarkup() {
 </div>
 {" "}
 <p className="lede">
-{"SDCIT 网络安全技术专业。做渗透测试、防火墙、数据恢复与服务器运维；也是 Minecraft 服务端开发者，熟悉 Folia / Velocity，DarkStation 联合创始人兼 CEO。"}
+{"SDCIT 网络安全技术专业；专注渗透测试、防火墙、数据恢复与服务器运维；Minecraft 开发者，深耕技术生存（生电），熟悉 Folia / Velocity 等高并发架构；DarkStation 联合创始人兼 CEO；微软学生大使。"}
 </p>
 {" "}
 <div className="hero-actions">
@@ -1873,7 +1873,7 @@ export function MockMarkup() {
 </div>
 {" "}
 <p>
-{"Currently studying at "}
+{"🏫 Currently studying at "}
 <b>
 {"SDCIT"}
 </b>
@@ -1881,19 +1881,23 @@ export function MockMarkup() {
 </p>
 {" "}
 <p>
-{"Focused on cybersecurity, penetration testing, firewall, data recovery, and server O&M. 专注于网络安全、渗透测试、防火墙、数据恢复及服务器运维。"}
+{"🛡️ Focused on cybersecurity, penetration testing, firewall, data recovery, and server O&M. 专注于网络安全、渗透测试、防火墙、数据恢复及服务器运维。"}
 </p>
 {" "}
 <p>
-{"A Minecraft developer, co-founder and CEO of "}
+{"⛏️ A Minecraft Developer, deeply involved in TMC. Familiar with Folia, Velocity; Co-Founder and CEO of "}
 <b>
 {"DarkStation Network Technology Group"}
 </b>
-{". Minecraft 插件开发者，暗块网络科技联合创始人兼首席执行官。"}
+{". 深耕技术生存（生电），熟悉 Folia、Velocity 等高并发架构，DarkStation 联合创始人兼首席执行官。"}
 </p>
 {" "}
 <p>
-{"Microsoft Student Ambassador. Dedicated to AI, Big Data, and AR assistive software. 微软学生大使，致力于 AI、大数据及 AR 辅助软件系统的开发。"}
+{"🌟 Microsoft Student Ambassador. Dedicated to AI, Big Data, and AR assistive software. 微软学生大使，致力于 AI、大数据及 AR 辅助软件系统的开发。"}
+</p>
+{" "}
+<p>
+{"🎮 Love Minecraft, FPS, sandbox games, and Goose Goose Duck. 热爱 Minecraft、FPS、沙盒游戏以及与社区朋友开黑 Goose Goose Duck。"}
 </p>
 {" "}
 <div className="signature">
@@ -4255,8 +4259,6 @@ export function MockMarkup() {
     </>
   );
 }
-
-
 
 
 

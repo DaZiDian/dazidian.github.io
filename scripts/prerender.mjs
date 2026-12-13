@@ -54,7 +54,7 @@ const PERSON = {
   image: `${siteUrl}/img/LOGO.jpg`,
   jobTitle: "网络安全 / Minecraft 服务端 / 全栈",
   description:
-    "SDCIT 网络安全技术专业，做渗透测试、防火墙、数据恢复与服务器运维；Minecraft 服务端开发者，熟悉 Folia / Velocity，DarkStation 联合创始人兼 CEO。",
+    "SDCIT 网络安全技术专业；专注渗透测试、防火墙、数据恢复与服务器运维；Minecraft 开发者（Folia / Velocity），DarkStation 联合创始人兼 CEO；微软学生大使。",
   address: { "@type": "PostalAddress", addressLocality: "青岛", addressRegion: "山东", addressCountry: "CN" },
   sameAs: PERSON_SAME_AS,
 };
@@ -263,7 +263,11 @@ const aboutHtml = pageShell({
       <article>
         <p>我是 <strong>DaZiDian</strong>，网名 <strong>大大大字典</strong>，也被叫作 <strong>DZID</strong>。一个在青岛长大的 19 岁青年，正在把好奇心拆成可以运行的系统。</p>
         <h2>我在做什么</h2>
-        <p>SDCIT 网络安全技术专业。做渗透测试、防火墙、数据恢复与服务器运维；也是 Minecraft 服务端开发者，熟悉 Folia / Velocity，DarkStation 联合创始人兼 CEO。</p>
+        <p>🏫 Currently studying at SDCIT, majoring in Network Security Technology. SDCIT 在校生，主修网络安全技术。</p>
+        <p>🛡️ Focused on cybersecurity, penetration testing, firewall, data recovery, and server O&amp;M. 专注于网络安全、渗透测试、防火墙、数据恢复及服务器运维。</p>
+        <p>⛏️ A Minecraft Developer, deeply involved in TMC. Familiar with Folia, Velocity; Co-Founder and CEO of DarkStation. 深耕技术生存（生电），熟悉 Folia、Velocity 等高并发架构，DarkStation 联合创始人兼首席执行官。</p>
+        <p>🌟 Microsoft Student Ambassador. Dedicated to AI, Big Data, and AR assistive software. 微软学生大使，致力于 AI、大数据及 AR 辅助软件系统的开发。</p>
+        <p>🎮 Love Minecraft, FPS, sandbox games, and Goose Goose Duck. 热爱 Minecraft、FPS、沙盒游戏以及与社区朋友开黑 Goose Goose Duck。</p>
         <h2>这个站点</h2>
         <p>这里是「生存日志」：技术笔记、CTF WriteUp、作品与收藏集。站点自 2007 年的 DarkStation 时代一路迭代到今天的 v2.0.0，前端用 React + Vite 复刻早期原型，接口跑在 Vercel Functions 与 Prisma Postgres 上。</p>
         <h2>找我</h2>

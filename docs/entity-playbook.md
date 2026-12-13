@@ -16,30 +16,48 @@
 | 站点 | `https://dz1d.vip` |
 | 邮箱 | `dazidian@vip.qq.com` |
 | 所在地 | 青岛，山东，中国 |
-| 身份 | SDCIT 网络安全技术专业 / Minecraft 服务端开发者 / DarkStation 联合创始人兼 CEO |
+| 身份 | SDCIT 网络安全技术专业在读 / 微软学生大使 / Minecraft 开发者（DarkStation 联合创始人兼 CEO） |
 | 头像 | `https://dz1d.vip/img/LOGO.jpg`（640×640，同一张，不要换） |
 
-### 中文简介（60–80 字，直接用）
+### 标准版（GitHub 原文，全平台首选 —— 一行一条，原样复制）
 
 ```
-DaZiDian（大大大字典 / DZID），青岛，SDCIT 网络安全技术专业。
-做渗透测试、防火墙、数据恢复与服务器运维，也写 Minecraft 服务端（Folia / Velocity）。
-个人站：https://dz1d.vip
+🏫 Currently studying at SDCIT, majoring in Network Security Technology.
+SDCIT在校生，主修网络安全技术。
+🛡️ Focused on cybersecurity, penetration testing, firewall, data recovery, and server O&M.
+专注于网络安全、渗透测试、防火墙、数据恢复及服务器运维。
+⛏️ A Minecraft Developer, deeply involved in TMC. Familiar with Folia, Velocity;Co-Founder and CEO of DarkStation.
+深耕技术生存（生电），熟悉 Folia、Velocity 等高并发架构，DarkStation 联合创始人兼首席执行官。
+🌟 Microsoft Student Ambassador. Dedicated to AI, Big Data, and AR assistive software.
+微软学生大使，致力于 AI、大数据及 AR 辅助软件系统的开发。
+🎮 Love Minecraft, FPS, sandbox games, and Goose Goose Duck.
+热爱 Minecraft、FPS、沙盒游戏以及与社区朋友开黑 Goose Goose Duck。
 ```
 
-### 英文简介（GitHub / X / Dev.to 用）
+> GitHub / 个人站 / 掘金 / Dev.to / About.me 这类允许多行的平台，直接用这一段，**不要改字**。
+
+### 单段压缩版（只允许一段的简介：知乎、豆瓣、小红书、Telegram、Discord、B站）
 
 ```
-DaZiDian (aka 大大大字典 / DZID) — cybersecurity student at SDCIT, Qingdao.
-Pentesting, firewalls, data recovery, server ops; Minecraft server dev (Folia / Velocity).
-Blog: https://dz1d.vip
+DaZiDian（大大大字典 / DZID）｜SDCIT 网络安全技术专业在读，专注渗透测试、防火墙、数据恢复与服务器运维；Minecraft 开发者，深耕技术生存（生电），熟悉 Folia、Velocity 等高并发架构，DarkStation 联合创始人兼 CEO；微软学生大使，致力于 AI、大数据及 AR 辅助软件；业余爱 Minecraft、FPS、沙盒游戏与 Goose Goose Duck。dz1d.vip
 ```
 
-### 一句话签名（平台字数受限时用）
+### 一句话签名（字数受限：X bio、Steam 摘要、Twitch 面板、GitHub bio）
 
 ```
-网络安全 / Minecraft 服务端 / 全栈 · dz1d.vip
+网络安全 / Minecraft 开发者 / 微软学生大使 · dz1d.vip
 ```
+
+### 各平台用哪一版
+
+| 平台 | 用哪版 | 说明 |
+|---|---|---|
+| GitHub 个人主页 README | 标准版 | 保留 emoji 与换行 |
+| 本站 `/about/` 与首页 | 标准版（分 5 段） | 已同步 |
+| 掘金 / Dev.to / About.me | 标准版 | 文末再加作者块 |
+| 知乎 / 豆瓣 / 小红书 | 单段压缩版 | 这些平台简介只显示一行 |
+| Telegram / Discord / B站 | 单段压缩版或一句话 | B站简介上限 100 字左右，用一句话 |
+| X / Steam / Twitch | 一句话签名 | 英文为主，别名放括号 |
 
 ---
 
