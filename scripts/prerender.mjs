@@ -111,7 +111,7 @@ const pageShell = ({ title, description, canonical, body, jsonLd, ogType = "arti
       ${body}
     </div>
     <!-- 100% privacy-first analytics -->
-    <script data-collect-dnt="true" async src="https://scripts.simpleanalyticscdn.com/latest.js" data-detect-404="true"></script>
+    <script data-collect-dnt="true" data-mode="hash" async src="https://scripts.simpleanalyticscdn.com/latest.js" data-detect-404="true"></script>
   </body>
 </html>
 `;
