@@ -105,7 +105,10 @@
 
   <h2>4. Cookie 与本地存储</h2>
   <p>
-    本站不使用广告 Cookie，也不使用第三方统计或社交追踪脚本。我们只使用以下必要存储：
+    本站不使用广告 Cookie，也不使用社交追踪脚本。页面访问统计使用
+    <a href="https://www.simpleanalytics.com/" target="_blank" rel="noopener noreferrer">Simple Analytics</a>：
+    它不写 Cookie、不采集指纹、不记录完整 IP，只统计聚合后的访问量、来源与页面路径，
+    并尊重浏览器的 Do Not Track 设置。除此之外我们只使用以下必要存储：
   </p>
   <ul>
     <li><code>v2_auth</code>：你的登录令牌与基本资料，用于保持登录状态。</li>
@@ -122,6 +125,7 @@
     <tr><td>GitHub / Microsoft / Google（OAuth 登录）</td><td>你在授权页同意提供的邮箱、昵称、头像与账号标识</td><td>完成身份验证</td></tr>
     <tr><td>QQ 邮箱 SMTP（发信服务）</td><td>你的邮箱地址与事务性邮件正文</td><td>发送验证、找回密码、审核通知</td></tr>
     <tr><td>Cloudflare（CDN 与 DNS）</td><td>请求所经过的网络元数据（IP、路径）</td><td>加速访问与基础防护</td></tr>
+    <tr><td>Simple Analytics（访问统计）</td><td>匿名的页面路径、来源、设备类型与访问时间（不含 Cookie、不含完整 IP）</td><td>了解哪些内容被阅读</td></tr>
     <tr><td>数据库托管服务</td><td>上述账号与内容数据</td><td>持久化存储</td></tr>
   </table>
   <p>

@@ -110,6 +110,8 @@ const pageShell = ({ title, description, canonical, body, jsonLd, ogType = "arti
       <div class="crumbs"><a href="/">DaZiDian's Blog</a> / 博客</div>
       ${body}
     </div>
+    <!-- 100% privacy-first analytics -->
+    <script data-collect-dnt="true" async src="https://scripts.simpleanalyticscdn.com/latest.js" data-detect-404="true"></script>
   </body>
 </html>
 `;
