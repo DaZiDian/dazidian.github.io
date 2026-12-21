@@ -22,6 +22,7 @@
     "check:go": "go -C services/api-go vet ./...",
     "dev:all": "node scripts/dev.mjs",
     "submit:indexnow": "node scripts/submit-indexnow.mjs",
+    "submit:baidu": "node scripts/submit-baidu.mjs",
     "seo:ping": "node scripts/submit-indexnow.mjs"
   },
   "devDependencies": {

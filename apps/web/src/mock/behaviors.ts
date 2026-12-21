@@ -131,7 +131,12 @@ function run() {
   articleView.id = "view-article";
   articleView.dataset.title = "文章";
   articleView.innerHTML = `
-    <article class="reader">
+    <div class="reader-layout no-toc" data-reader-layout>
+      <aside class="reader-toc" data-reader-toc hidden>
+        <div class="toc-head"><span class="toc-title">目录</span><button type="button" class="toc-toggle" data-toc-toggle aria-expanded="true">收起 ▴</button></div>
+        <nav class="toc-nav" data-toc-nav aria-label="文章目录"></nav>
+      </aside>
+      <article class="reader">
       <a class="reader-back" href="#/blog">← 返回博客</a>
       <header class="reader-head">
         <div class="reader-meta"><time data-reader-date></time><span data-reader-kind></span><span data-reader-read></span></div>
@@ -142,7 +147,8 @@ function run() {
       </header>
       <div class="md-body" data-reader-body></div>
       <footer class="reader-foot"><a class="reader-back" href="#/blog">← 返回博客</a><button class="reader-top" data-action="top">回到顶部</button></footer>
-    </article>`;
+      </article>
+    </div>`;
   $("#app").append(articleView);
   }
 
@@ -670,6 +676,188 @@ function wrapSymbols(root) {
     return parts.join("") || " ";
   }
 
+  /* ---------- article TOC (left column) ---------- */
+  type TocEntry = { id: string; el: HTMLElement; btn: HTMLButtonElement };
+  let tocEntries: TocEntry[] = [];
+  const tocLayout = articleView.querySelector("[data-reader-layout]") as HTMLElement | null;
+  const tocAside = articleView.querySelector("[data-reader-toc]") as HTMLElement | null;
+  const tocNav = articleView.querySelector("[data-toc-nav]") as HTMLElement | null;
+  const tocToggle = articleView.querySelector("[data-toc-toggle]") as HTMLButtonElement | null;
+
+  function buildToc() {
+    if (!tocNav || !tocAside || !tocLayout) return;
+    tocEntries = [];
+    tocNav.innerHTML = "";
+    const body = articleView.querySelector("[data-reader-body]") as HTMLElement | null;
+    const titleEl = articleView.querySelector("[data-reader-title]") as HTMLElement | null;
+    const items: { el: HTMLElement; level: number; text: string }[] = [];
+    if (titleEl) items.push({ el: titleEl, level: 1, text: titleEl.textContent || "文章" });
+    body?.querySelectorAll("h1,h2,h3,h4").forEach((h) => {
+      const lvl = Number(h.tagName.slice(1));
+      items.push({ el: h as HTMLElement, level: lvl, text: (h.textContent || "").trim() });
+    });
+    if (items.length < 2) {
+      tocAside.hidden = true;
+      tocLayout.classList.add("no-toc");
+      return;
+    }
+    items.forEach((it, i) => {
+      const id = it.level === 1 ? "toc-top" : `toc-h-${i}`;
+      it.el.id = id;
+      it.el.style.scrollMarginTop = "96px";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `toc-link toc-l${Math.min(it.level, 4)}`;
+      btn.textContent = it.text;
+      btn.dataset.tocTarget = id;
+      btn.title = it.text;
+      btn.addEventListener("click", () => {
+        const rect = it.el.getBoundingClientRect();
+        const top = window.scrollY + rect.top - (it.level === 1 ? 110 : 92);
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        setTocActive(id);
+      });
+      tocNav.appendChild(btn);
+      tocEntries.push({ id, el: it.el, btn });
+    });
+    tocAside.hidden = false;
+    tocLayout.classList.remove("no-toc");
+    if (localStorage.getItem("v2_toc_collapsed") === "1") setTocCollapsed(true);
+    setTocActive(tocEntries[0]?.id || "");
+  }
+
+  function setTocActive(id: string) {
+    tocEntries.forEach((e) => e.btn.classList.toggle("is-active", e.id === id));
+  }
+
+  function setTocCollapsed(collapsed: boolean) {
+    tocAside?.classList.toggle("is-collapsed", collapsed);
+    if (tocToggle) {
+      tocToggle.textContent = collapsed ? "展开 ▾" : "收起 ▴";
+      tocToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    try { localStorage.setItem("v2_toc_collapsed", collapsed ? "1" : "0"); } catch { /* ignore */ }
+  }
+
+  tocToggle?.addEventListener("click", () => {
+    setTocCollapsed(!tocAside?.classList.contains("is-collapsed"));
+  });
+
+  function updateTocSpy() {
+    if (!tocEntries.length || !articleView?.classList.contains("is-active")) return;
+    const threshold = 150;
+    let current = tocEntries[0].id;
+    for (const e of tocEntries) {
+      if (e.el.getBoundingClientRect().top <= threshold) current = e.id;
+      else break;
+    }
+    setTocActive(current);
+  }
+
+  /* ---------- MC world-loading screen (chunk colormap + progress bar) ---------- */
+  const MC_STATES = [
+    "empty", "structure_starts", "structure_references", "biomes", "noise", "surface",
+    "carvers", "features", "initialize_light", "light", "spawn", "full",
+  ];
+  const MC_COLORS = [
+    "#000000", "#545454", "#999999", "#5F6191", "#80B252", "#D1D1D1", "#726809",
+    "#303572", "#21C600", "#CCCCCC", "#FFE0A0", "#F26060", "#FFFFFF",
+  ];
+  const MC_FINAL = ["#21C600", "#80B252", "#726809", "#D1D1D1", "#FFE0A0", "#FFFFFF", "#303572"];
+
+  function mcSeeded(seed: string) {
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+    return () => {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      return ((h >>> 0) % 100000) / 100000;
+    };
+  }
+
+  function mcLoaderHtml(slug: string) {
+    return `<div class="mc-load" data-mc-load data-seed="${esc(slug)}" role="status" aria-live="polite">
+      <canvas class="mc-map" width="24" height="24" aria-hidden="true"></canvas>
+      <div class="mc-load-msg">加载地形中…</div>
+      <div class="mc-bar"><span data-mc-bar></span></div>
+      <div class="mc-load-meta"><span data-mc-meta>CHUNK 00 / 12</span><span data-mc-pct>0%</span></div>
+    </div>`;
+  }
+
+  function startMcLoading(slug: string) {
+    const body = articleView.querySelector("[data-reader-body]") as HTMLElement;
+    body.innerHTML = mcLoaderHtml(slug);
+    const host = body.querySelector("[data-mc-load]") as HTMLElement;
+    const canvas = host.querySelector("canvas") as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d");
+    const bar = host.querySelector("[data-mc-bar]") as HTMLElement;
+    const pctEl = host.querySelector("[data-mc-pct]") as HTMLElement;
+    const metaEl = host.querySelector("[data-mc-meta]") as HTMLElement;
+    const N = 24;
+    const rnd = mcSeeded(slug || "dazidian");
+    const cells: { d: number; final: string; start: number; span: number }[] = [];
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const dx = (x + 0.5) / N - 0.5, dy = (y + 0.5) / N - 0.5;
+        const dist = Math.hypot(dx, dy) / 0.707;
+        cells.push({
+          d: dist + rnd() * 0.18,
+          final: MC_FINAL[Math.floor(rnd() * MC_FINAL.length)],
+          start: dist * 0.5 + rnd() * 0.08,
+          span: 0.32 + rnd() * 0.14,
+        });
+      }
+    }
+    let target = 0.16, progress = 0.04, raf = 0, disposed = false;
+    const t0 = performance.now();
+    const draw = () => {
+      if (disposed) return;
+      if (target < 0.92) target = Math.min(0.92, target + 0.0009);
+      progress += (target - progress) * 0.07;
+      if (target >= 1) progress += (1 - progress) * 0.22;
+      if (progress > 0.998) progress = 1;
+      bar.style.transform = `scaleX(${Math.max(0.02, progress).toFixed(4)})`;
+      pctEl.textContent = `${Math.round(progress * 100)}%`;
+      const stage = Math.min(11, Math.floor(progress * 12));
+      metaEl.textContent = `CHUNK ${String(stage + 1).padStart(2, "0")} / 12 · ${MC_STATES[stage]}`;
+      if (ctx) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, N, N);
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          const local = (progress - c.start) / c.span;
+          let color = "#000000";
+          if (local >= 1) color = c.final;
+          else if (local > 0) color = MC_COLORS[Math.min(MC_COLORS.length - 1, Math.floor(local * (MC_COLORS.length - 1)))];
+          ctx.fillStyle = color;
+          ctx.fillRect(i % N, Math.floor(i / N), 1, 1);
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+
+    return {
+      setTarget(p: number) { target = Math.max(target, Math.min(1, p)); },
+      async finish() {
+        target = 1;
+        const minVisible = 720;
+        await new Promise<void>((resolve) => {
+          const check = () => {
+            if (disposed) return resolve();
+            if (progress >= 0.995 && performance.now() - t0 >= minVisible) resolve();
+            else requestAnimationFrame(check);
+          };
+          check();
+        });
+        host.classList.add("is-done");
+        await new Promise((r) => setTimeout(r, 240));
+        disposed = true;
+        cancelAnimationFrame(raf);
+      },
+      cancel() { disposed = true; cancelAnimationFrame(raf); },
+    };
+  }
+
   async function showArticle(slug) {
     const token = ++articleToken;
     let post = DATA.posts.find(p => p.slug === slug) || DATA.posts.find(p => String(p.id) === slug);
@@ -701,6 +889,7 @@ function wrapSymbols(root) {
     v.querySelector("[data-reader-read]").textContent = `${readMin(post)} MIN READ`;
     v.querySelector("[data-reader-title]").textContent = post.title;
     v.querySelector("[data-reader-excerpt]").textContent = post.excerpt;
+    window.scrollTo(0, 0);
     v.querySelector("[data-reader-tags]").innerHTML = (post.tags || []).map(t => `<i>${esc(String(t).toUpperCase())}</i>`).join("");
     const readerLike = v.querySelector("[data-reader-like]");
     void ensurePostLikes().then(() => paintPostLike(readerLike, post.slug));
@@ -716,24 +905,33 @@ function wrapSymbols(root) {
       } catch (error: any) { toast(error.message || "操作失败"); }
     };
     const body = v.querySelector("[data-reader-body]");
-    body.innerHTML = `<p class="reader-loading">正在读取正文…</p>`;
+    tocEntries = [];
+    if (tocNav) tocNav.innerHTML = "";
+    if (tocAside) tocAside.hidden = true;
+    tocLayout?.classList.add("no-toc");
+    const loader = startMcLoading(post.slug);
     document.title = `${post.title} — DaZiDian's Blog`;
     setView("article", false);
     try {
       let markdown = "";
       try {
+        loader.setTarget(0.45);
         const res = await fetch(`/api/go/posts/${encodeURIComponent(post.slug)}`, { headers: { accept: "application/json" } });
         if (res.ok) {
           const payload = await res.json();
           markdown = String(payload?.post?.content || "");
         }
+        loader.setTarget(0.78);
       } catch { /* fall back to the bundled markdown */ }
       if (!markdown) {
         const mod = await import("./articles");
         markdown = mod.ARTICLES[post.slug] || "";
       }
+      loader.setTarget(0.9);
+      const html = marked.parse(markdown, { async: false });
+      await loader.finish();
       if (token !== articleToken) return;
-      body.innerHTML = marked.parse(markdown, { async: false });
+      body.innerHTML = html;
       body.querySelectorAll("pre > code").forEach(code => {
         const raw = (code.textContent || "").replace(/\n$/, "");
         const lines = raw.split("\n");
@@ -745,10 +943,12 @@ function wrapSymbols(root) {
       body.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
       body.querySelectorAll("script").forEach(el => el.remove());
       wrapSymbols(body);
+      buildToc();
+      window.scrollTo(0, 0);
     } catch (err) {
+      loader.cancel();
       if (token === articleToken) body.innerHTML = `<p class="reader-loading">正文加载失败，请稍后再试。</p>`;
     }
-    window.scrollTo(0, 0);
   }
   route();
 
@@ -778,7 +978,7 @@ function wrapSymbols(root) {
   window.addEventListener("scroll", () => {
     if (revealQueued) return;
     revealQueued = true;
-    requestAnimationFrame(() => { updateReveal(); revealQueued = false; });
+    requestAnimationFrame(() => { updateReveal(); updateTocSpy(); revealQueued = false; });
   }, { passive: true });
   setupReveal();
 
@@ -2468,11 +2668,6 @@ startBoot();
   if (previewParams.get("exit") === "1") setTimeout(() => showExitPortal("GitHub", 30000), 300);
   window.__compassReady = true;
 }
-
-
-
-
-
 
 
 
